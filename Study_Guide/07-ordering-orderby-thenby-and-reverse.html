@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 07: Ordering Operators — `OrderBy()`, `ThenBy()`, `Reverse()` &amp; Modern `.NET` Sorting</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+/* Pygments light-friendly tokens */
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-var-dynamic-and-object.html">Unit 01</a><a href="02-anonymous-types.html">Unit 02</a><a href="03-linq-foundations-syntax-and-delegates.html">Unit 03</a><a href="04-deferred-vs-immediate-execution.html">Unit 04</a><a href="05-filtering-where-and-oftype.html">Unit 05</a><a href="06-projection-select-and-selectmany.html">Unit 06</a><a href="07-ordering-orderby-thenby-and-reverse.html">Unit 07</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-07-ordering-operators-orderby-thenby-reverse-modern-net-sorting">Unit 07: Ordering Operators — <code>OrderBy()</code>, <code>ThenBy()</code>, <code>Reverse()</code> &amp; Modern <code>.NET</code> Sorting</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Slides 64–71 (Section 07, <code>OrderBy()</code> &amp; <code>OrderByDescending()</code>, <code>ThenBy()</code>, <code>Reverse()</code>, &amp; Quick Checks 68–71)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 7/8/9/10 (<code>System.Linq</code>)</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Slides 64–71</strong> القسم السابع (<strong>SECTION 07 — Ordering: Sorting results with <code>OrderBy</code>, <code>ThenBy</code>, and <code>Reverse</code></strong>):</p>
+<ul>
+<li><strong>Slide 65 (<code>OrderBy()</code> &amp; <code>OrderByDescending()</code>):</strong></li>
+<li>مشغلات <strong>Deferred Buffering</strong> ترتب التسلسل تصاعدياً (<code>OrderBy</code>) أو تنازلياً (<code>OrderByDescending</code>) حسب <bdi dir="ltr">Key Selector (</bdi><code>e =&gt; e.Salary</code>) وترجع نوعاً خاصاً هو <strong><code>IOrderedEnumerable&lt;T&gt;</code></strong>.</li>
+<li>لا تعدّل القائمة الأصلية أبداً (على عكس <code>List&lt;T&gt;.Sort()</code>!).</li>
+<li><strong>Slide 66 (<code>ThenBy()</code> &amp; <code>ThenByDescending()</code> — Multiple Sort Criteria):</strong></li>
+<li>تعمل <strong>فقط</strong> على <code>IOrderedEnumerable&lt;T&gt;</code> (أي بعد <code>OrderBy</code> أو <code>OrderByDescending</code>) لإضافة <strong>معيار ترتيب ثانوي</strong> عند تساوي العناصر في المعيار الأول!</li>
+<li>مثال: <code>employees.OrderBy(e =&gt; e.Department).ThenByDescending(e =&gt; e.Salary).ThenBy(e =&gt; e.Name)</code>.</li>
+<li><strong>الفخ القاتل (<bdi dir="ltr">Exercise #7 Slide 79</bdi>!):</strong> استدعاء <code>.OrderBy(x =&gt; x.Name).OrderBy(x =&gt; x.Value)</code> <strong>يمسح الترتيب الأول بالكامل</strong> ويجعل النتيجة مرتبة بـ <code>Value</code> فقط! للترتيب المتعدد يجب استخدام <strong><code>ThenBy</code></strong>!</li>
+<li><strong>Slide 67 (<code>Reverse()</code> — Flip the Order):</strong></li>
+<li>مشغّل <strong>Deferred Buffering</strong> يعكس ترتيب عناصر التسلسل كما هو (لا يرتّبها أبجدياً أو رقمياً، بل يقلبها فقط: <code>[3, 1, 5]</code> -&gt; <code>[5, 1, 3]</code>!).</li>
+<li><strong>Slides 68–71 (<code>Quick Checks</code>):</strong> 4 اختبارات سريعة حول <code>OrderBy</code> + <code>OrderBy</code> مقابل <code>OrderBy</code> + <code>ThenBy</code>، والفرق بين <code>OrderByDescending</code> و <code>Reverse</code>.</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Corrections</bdi> &amp; <bdi dir="ltr">Crucial .NET Traps (</bdi>فخاخ خطيرة يجب معرفتها!):</strong>
+1. <strong>فخ <code>list.Reverse()</code> الشهير في C# (<code>List&lt;T&gt;.Reverse()</code> vs <code>Enumerable.Reverse()</code>):</strong>
+   إذا كان المتغير من نوع <strong><code>List&lt;int&gt; list = [1, 2, 3];</code></strong> وكتبت <code>var rev = list.Reverse();</code> -&gt; <strong>Compile Error!</strong> لأن <code>List&lt;T&gt;</code> يمتلك <strong>Instance Method</strong> بنفس الاسم <code>public void Reverse()</code> يعدّل القائمة <strong>في مكانها (<bdi dir="ltr">In-Place Mutation)</bdi></strong> ولا يرجع شيئاً (<code>void</code>)! وبما أن الـ <bdi dir="ltr">Instance Method</bdi> له الأولوية على <bdi dir="ltr">Extension Method</bdi> في <bdi dir="ltr">C#</bdi>، فإن <code>list.Reverse()</code> يستدعي <code>List&lt;T&gt;.Reverse()</code>! لاستدعاء مشغّل <bdi dir="ltr">LINQ</bdi> على <code>List&lt;T&gt;</code> اكتب <strong><code>list.AsEnumerable().Reverse()</code></strong> أو <strong><code>Enumerable.Reverse(list)</code></strong>!
+2. <strong>ميزة .<bdi dir="ltr">NET 7+</bdi> الجديدة (<code>Order()</code> &amp; <code>OrderDescending()</code>):</strong> لترتيب قائمة أرقام أو نصوص مباشرة، لم تعد مضطراً لكتابة <code>numbers.OrderBy(x =&gt; x)</code>؛ يمكنك كتابة <strong><code>numbers.Order()</code></strong> و <strong><code>numbers.OrderDescending()</code></strong> مباشرة (أقصر وأسرع)!</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<p>تخيل إنك بترتب <strong>كشف درجات طلاب</strong>:
+- <strong><code>OrderBy(s =&gt; s.Grade)</code> ثم <code>OrderBy(s =&gt; s.Name)</code> (الخطأ!):</strong> كأنك رتبت الكشف حسب الدرجات، وبعدين لخبطته كله ورتبته من الأول حسب الاسم بس -&gt; ترتيب الدرجات ضاع!
+- <strong><code>OrderBy(s =&gt; s.Grade).ThenBy(s =&gt; s.Name)</code> (الصح!):</strong> بترتب الكشف حسب الدرجات أولاً، <strong>ولو اتنين جابوا نفس الدرجة بالظبط (<bdi dir="ltr">Tie)</bdi></strong> بتفك التعادل بينهم بترتيب الاسم!
+- <strong><code>Reverse()</code>:</strong> بتمسك الكشف زي ما هو وتقلبه من تحت لفوق — مش بترتبه!</p>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-complete-runnable-c-examples-verified-on-net-100">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">record</span><span class="w"> </span><span class="nf">Product</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Category</span><span class="p">,</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Price</span><span class="p">);</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Product</span><span class="o">&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Mouse"</span><span class="p">,</span><span class="w">    </span><span class="s">"Accessories"</span><span class="p">,</span><span class="w"> </span><span class="mf">25m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Laptop"</span><span class="p">,</span><span class="w">   </span><span class="s">"Electronics"</span><span class="p">,</span><span class="w"> </span><span class="mf">1500m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Keyboard"</span><span class="p">,</span><span class="w"> </span><span class="s">"Accessories"</span><span class="p">,</span><span class="w"> </span><span class="mf">75m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Monitor"</span><span class="p">,</span><span class="w">  </span><span class="s">"Electronics"</span><span class="p">,</span><span class="w"> </span><span class="mf">400m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Cable"</span><span class="p">,</span><span class="w">    </span><span class="s">"Accessories"</span><span class="p">,</span><span class="w"> </span><span class="mf">25m</span><span class="p">)</span>
+<span class="p">};</span>
+
+<span class="c1">// 1) Multi-level Sorting: Category ASC -&gt; Price DESC -&gt; Name ASC</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">sorted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">products</span>
+<span class="w">    </span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Category</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ThenByDescending</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ThenBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="n">StringComparer</span><span class="p">.</span><span class="n">OrdinalIgnoreCase</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToList</span><span class="p">();</span>
+
+<span class="c1">// 2) .NET 7+ Order() / OrderDescending() بدون كتابة x =&gt; x</span>
+<span class="kt">int</span><span class="p">[]</span><span class="w"> </span><span class="n">nums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">asc</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">Order</span><span class="p">().</span><span class="n">ToList</span><span class="p">();</span><span class="w">           </span><span class="c1">// [1, 3, 5, 9]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">OrderDescending</span><span class="p">().</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// [9, 5, 3, 1]</span>
+
+<span class="c1">// 3) فخ List&lt;T&gt;.Reverse() مقابل Enumerable.Reverse()!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">linqReversed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list</span><span class="p">.</span><span class="n">AsEnumerable</span><span class="p">().</span><span class="n">Reverse</span><span class="p">().</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// [5, 1, 3] — لا يغير list الأصلية!</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Original list: {string.Join("</span><span class="p">,</span><span class="s">", list)} | LINQ Reversed: {string.Join("</span><span class="p">,</span><span class="s">", linqReversed)}"</span><span class="p">);</span>
+
+<span class="c1">// 4) تحذير Double OrderBy (Slide 79 Exercise #7)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="n">Val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"C"</span><span class="p">,</span><span class="w"> </span><span class="n">Val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="n">Val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">wrongSort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Name</span><span class="p">).</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Val</span><span class="p">);</span><span class="w"> </span><span class="c1">// يرتب بـ Val فقط: C, A, B!</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Double OrderBy result: {string.Join("</span><span class="w"> </span><span class="s">", wrongSort.Select(x =&gt; x.Name))}"</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="32-stability-algorithm-internals">3.2 Stability &amp; Algorithm Internals</h3>
+<ul>
+<li>خوارزمية <code>Enumerable.OrderBy</code> في .<bdi dir="ltr">NET</bdi> هي <strong>Stable Sort</strong> (مبنية على <bdi dir="ltr">QuickSort</bdi> معدّل يحفظ الفهرس الأصلي لكسر التعادل): أي أن عنصرين متساويين في مفتاح الترتيب يحافظان دائماً على <strong>نفس ترتيبهما الأصلي</strong> قبل الفرز (بينما <code>List&lt;T&gt;.Sort()</code> هي <strong>Unstable Sort</strong>!).</li>
+<li>التعقيد الزمني لـ <code>OrderBy</code> هو <strong><code>O(N log N)</code></strong> وتعقيد الذاكرة <strong><code>O(N)</code></strong> (Deferred Buffering).</li>
+</ul>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>مقارنة النصوص باحتراف (<code>StringComparer.OrdinalIgnoreCase</code>):</strong>
+   الترتيب الافتراضي للنصوص في C# يعتمد على <strong>Current Culture</strong> (قد تختلف بين سيرفر <bdi dir="ltr">Linux</bdi> و <bdi dir="ltr">Windows</bdi>!) وحساس لحالة الأحرف. مرّر <strong><code>StringComparer.OrdinalIgnoreCase</code></strong> كمعامل ثانٍ في <code>OrderBy(p =&gt; p.Name, StringComparer.OrdinalIgnoreCase)</code> لترتيب سريع وحتمي ومتطابق عبر كل أنظمة التشغيل!</li>
+<li><strong><code>Reverse()</code> في <bdi dir="ltr">EF Core (</bdi><code>IQueryable</code>):</strong>
+   في <bdi dir="ltr">EF Core</bdi>، لا يمكنك استدعاء <code>db.Orders.Reverse()</code> مباشرة بدون <code>OrderBy</code> أولاً (لأن جداول <bdi dir="ltr">SQL Server</bdi> ليس لها ترتيب مضمون بدون <code>ORDER BY</code>)؛ وإن استدعيته بعد <code>OrderBy(o =&gt; o.Id).Reverse()</code> يقوم <bdi dir="ltr">EF Core</bdi> بترجمته إلى <code>ORDER BY Id DESC</code>!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-orderby-thenby-vs-orderby-orderby-vs-listtsort-vs-reverse">5.1 <code>OrderBy</code> + <code>ThenBy</code> vs <code>OrderBy</code> + <code>OrderBy</code> vs <code>List&lt;T&gt;.Sort()</code> vs <code>Reverse()</code></h3>
+<table>
+<thead>
+<tr>
+<th>العملية</th>
+<th>تعدّل المصدر الأصلي؟</th>
+<th>نوع التنفيذ</th>
+<th><bdi dir="ltr">Stable Sort</bdi>؟</th>
+<th>السلوك الدقيق</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>OrderBy().ThenBy()</code></strong></td>
+<td><strong>لا</strong></td>
+<td>Deferred Buffering</td>
+<td><strong>نعم (<bdi dir="ltr">Stable)</bdi></strong></td>
+<td>يرتب بالمعيار الأول ثم يفك التعادل بالثاني</td>
+</tr>
+<tr>
+<td><strong><code>OrderBy().OrderBy()</code></strong></td>
+<td><strong>لا</strong></td>
+<td>Deferred Buffering</td>
+<td>نعم</td>
+<td><strong>خطأ شائع!</strong> الثاني يلغي الأول تماماً</td>
+</tr>
+<tr>
+<td><strong><code>List&lt;T&gt;.Sort()</code></strong></td>
+<td><strong>نعم (<bdi dir="ltr">In-Place</bdi>!)</strong></td>
+<td>Immediate (<code>void</code>)</td>
+<td><strong>لا (<bdi dir="ltr">Unstable)</bdi></strong></td>
+<td>أسرع بدون تخصيص قائمة جديدة لكنه يغيّر الأصل</td>
+</tr>
+<tr>
+<td><strong><code>Enumerable.Reverse()</code></strong></td>
+<td><strong>لا</strong></td>
+<td>Deferred Buffering</td>
+<td>—</td>
+<td>يقلب الترتيب الحالي فقط (لا يفرز)</td>
+</tr>
+<tr>
+<td><strong><code>List&lt;T&gt;.Reverse()</code></strong></td>
+<td><strong>نعم (<bdi dir="ltr">In-Place</bdi>!)</strong></td>
+<td>Immediate (<code>void</code>)</td>
+<td>—</td>
+<td>يقلب القائمة في مكانها وله أولوية على <bdi dir="ltr">LINQ</bdi> <code>Reverse</code>!</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> للترتيب متعدد المعايير استخدم <strong><code>OrderBy().ThenBy()</code></strong> دائماً؛ ولقلب <code>List&lt;T&gt;</code> دون تعديل الأصل استخدم <strong><code>list.AsEnumerable().Reverse()</code></strong>؛ ولترتيب الأرقام/النصوص البسيطة في .<bdi dir="ltr">NET 7+</bdi> استخدم <strong><code>.Order()</code> / <code>.OrderDescending()</code></strong>!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong><code>IOrderedEnumerable&lt;T&gt;</code>:</strong> واجهة ترث من <code>IEnumerable&lt;T&gt;</code> وتُرجَع من <code>OrderBy</code> لتمكين استدعاء <code>ThenBy</code> و <code>ThenByDescending</code>.</li>
+<li><strong>Stable Sort:</strong> خوارزمية فرز تحافظ على الترتيب النسبي الأصلي للعناصر المتساوية في مفتاح الفرز.</li>
+<li><strong>In-Place Mutation:</strong> تعديل عناصر المجموعة الأصلية مباشرة في الذاكرة دون إنشاء مجموعة جديدة (مثل <code>List&lt;T&gt;.Sort()</code> و <code>List&lt;T&gt;.Reverse()</code>).</li>
+<li><strong>Primary vs Secondary Sort Key:</strong> مفتاح الفرز الأساسي (<code>OrderBy</code>) ومفتاح فك التعادل (<code>ThenBy</code>).</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في شاشة عرض المنتجات (<bdi dir="ltr">API Sorting)</bdi> بـ <bdi dir="ltr">ASP.NET Core:</bdi></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="n">IQueryable</span><span class="o">&lt;</span><span class="n">Product</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ordered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sortBy</span><span class="w"> </span><span class="k">switch</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="s">"price_asc"</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">query</span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="p">).</span><span class="n">ThenBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">),</span>
+<span class="w">    </span><span class="s">"price_desc"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">query</span><span class="p">.</span><span class="n">OrderByDescending</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="p">).</span><span class="n">ThenBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">),</span>
+<span class="w">    </span><span class="n">_</span><span class="w">            </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">query</span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Name</span><span class="p">).</span><span class="n">ThenBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">)</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>لاحظ إضافة <strong><code>.ThenBy(p =&gt; p.Id)</code></strong> (<bdi dir="ltr">Deterministic Tie-Breaker)</bdi> في كل الحالات؛ بدونها لو تساوى 20 منتجاً في نفس السعر مع <code>Skip/Take</code> <bdi dir="ltr">Pagination</bdi>، ستتكرر منتجات وتختفي أخرى بين الصفحات في <bdi dir="ltr">SQL Server</bdi>!</p>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-orderby-orderby-thenby-slide-79-exercise-7"><bdi dir="ltr">Mistake 1:</bdi> استدعاء <code>OrderBy</code> مرتين متتاليتين بدلاً من <code>OrderBy</code> ثم <code>ThenBy</code> (Slide 79 Exercise #7!)</h3>
+<p><strong><bdi dir="ltr">BAD (</bdi>الـ <code>OrderBy</code> الثانية تمسح الأولى تماماً!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">wrong</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Dept</span><span class="p">).</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Salary</span><span class="p">);</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>استخدم <code>ThenBy</code> أو <code>ThenByDescending</code> للترتيب الثانوي!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Dept</span><span class="p">).</span><span class="n">ThenByDescending</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Salary</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="mistake-2-listreverse-listt-linq-enumerablereverse"><bdi dir="ltr">Mistake 2:</bdi> استدعاء <code>list.Reverse()</code> على <code>List&lt;T&gt;</code> ظنّاً أنه <bdi dir="ltr">LINQ</bdi> <code>Enumerable.Reverse()</code></h3>
+<p><strong>BAD:</strong> <code>var r = myList.Reverse();</code> -&gt; <bdi dir="ltr">Compile Error</bdi> لأن <code>List&lt;T&gt;.Reverse()</code> يرجّع <code>void</code> ويعدّل <code>myList</code> في مكانها!<br/>
+<strong>GOOD:</strong> <code>var r = myList.AsEnumerable().Reverse().ToList();</code>.</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>أضف دائماً <bdi dir="ltr">Tie-Breaker</bdi> فريد (<code>.ThenBy(x =&gt; x.Id)</code>)</strong> قبل <code>Skip()</code>/<code>Take()</code> لضمان <bdi dir="ltr">Pagination</bdi> ثابت ودقيق في <bdi dir="ltr">SQL Server.</bdi></li>
+<li><strong>ضع <code>.Where()</code> قبل <code>.OrderBy()</code> دائماً</strong> لتقليل عدد العناصر <code>N</code> التي يتم فرزها (<code>O(N log N)</code>).</li>
+<li><strong>استخدم <code>.Order()</code> / <code>.OrderDescending()</code> (.NET 7+)</strong> للمجموعات البدائية (<code>int</code>, <code>string</code>, <code>DateTime</code>).</li>
+<li><strong>مرّر <code>StringComparer.OrdinalIgnoreCase</code></strong> عند فرز النصوص في الذاكرة لتجنب اختلافات الثقافة (<bdi dir="ltr">Culture).</bdi></li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>لماذا <code>OrderBy</code> في .<bdi dir="ltr">NET</bdi> تتأخر عن الفرز عند سلسلة <code>OrderBy().ThenBy().ThenBy()</code>؟</strong>
+  عندما تكتب <code>items.OrderBy(a).ThenBy(b).ThenBy(c)</code>، فإن <code>OrderBy</code> <strong>لا يفرز القائمة 3 مرات!</strong> بل يجمع كل المفاتيح (<code>a</code>, <code>b</code>, <code>c</code>) في كائن <code>OrderedEnumerable</code> مركّب، وعند الـ <code>MoveNext()</code> الأولى يقوم بعملية <strong>فرز واحدة فقط (<code>Single Pass O(N log N)</code>)</strong> باستخدام مقارنة مركبة! لهذا <code>OrderBy().OrderBy()</code> ليست خاطئة منطقياً فقط، بل هي أيضاً <strong>أبطأ مرتين</strong> لأنها تفرز القائمة مرتين!</li>
+<li><strong>تجنب <code>OrderBy</code> في <bdi dir="ltr">LINQ</bdi> إذا كنت تحتاج أصغر أو أكبر عنصر فقط:</strong> في .<bdi dir="ltr">NET 6+</bdi>، استخدم <strong><code>MinBy(e =&gt; e.Salary)</code></strong> أو <strong><code>MaxBy(e =&gt; e.Salary)</code></strong> بتعقيد <strong><code>O(N)</code></strong> وذاكرة <strong><code>O(1)</code></strong> بدلاً من <code>OrderBy(e =&gt; e.Salary).First()</code> الذي يكلّف <code>O(N log N)</code> وقتاً و <code>O(N)</code> ذاكرة!</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-orderbyaorderbyb-orderbyathenbyb-linq"><bdi dir="ltr">Q1 (Junior):</bdi> إيه الفرق بين <code>OrderBy(a).OrderBy(b)</code> و <code>OrderBy(a).ThenBy(b)</code> في <bdi dir="ltr">LINQ</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+استدعاء <strong><code>OrderBy(a).OrderBy(b)</code></strong> يلغي الترتيب الأول <code>a</code> بالكامل ويعيد فرز القائمة حسب <code>b</code> فقط (وبتكلفة فرز مزدوجة!). أما <strong><code>OrderBy(a).ThenBy(b)</code></strong> فيرتّب حسب <code>a</code> أولاً، وعند تساوي العناصر في <code>a</code> يفك التعادل حسب <code>b</code> في عملية فرز واحدة!
+- <strong>Follow-up:</strong> إيه الفرق بين <code>OrderByDescending()</code> و <code>Reverse()</code>؟ (الإجابة: <code>OrderByDescending</code> يفرز العناصر تنازلياً حسب مفتاح؛ أما <code>Reverse</code> فيقلب الترتيب الحالي فقط دون فرز).
+- <strong>Red Flag Answer:</strong> "الاثنين بيعملوا نفس الترتيب بس <code>ThenBy</code> شكلها أنضف."</p>
+<h3 id="q2-mid-listint-list-1-2-3-var-r-listreverse-compile-error-enumerablereverse-linq"><bdi dir="ltr">Q2 (Mid):</bdi> لماذا يعطي <code>List&lt;int&gt; list = [1, 2, 3]; var r = list.Reverse();</code> خطأ <bdi dir="ltr">Compile Error</bdi> رغم وجود <code>Enumerable.Reverse()</code> في <bdi dir="ltr">LINQ</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+لأن كلاس <code>List&lt;T&gt;</code> يحتوي على <strong>Instance Method</strong> باسم <code>public void Reverse()</code> يعدّل القائمة في مكانها (<bdi dir="ltr">In-Place)</bdi> ولا يرجع قيمة (<code>void</code>). وفي قواعد <bdi dir="ltr">C#</bdi>، للـ <bdi dir="ltr">Instance Method</bdi> أولوية مطلقة على <bdi dir="ltr">Extension Method (</bdi><code>Enumerable.Reverse</code>)! لاستدعاء مشغّل <bdi dir="ltr">LINQ</bdi> المؤجل بدون تعديل القائمة الأصلية نكتب <strong><code>list.AsEnumerable().Reverse()</code></strong>.
+- <strong>Follow-up:</strong> إيه الفرق بين <code>OrderBy</code> في <bdi dir="ltr">LINQ</bdi> و <code>List&lt;T&gt;.Sort()</code>؟ (الإجابة: <code>OrderBy</code> غير معدّل للأصل، <bdi dir="ltr">Deferred</bdi>، و <strong>Stable Sort</strong>؛ بينما <code>List&lt;T&gt;.Sort()</code> معدّل في مكانه، <bdi dir="ltr">Immediate</bdi>، و <strong>Unstable Sort</strong>).
+- <strong>Red Flag Answer:</strong> "عشان <code>Reverse()</code> مش موجودة في <bdi dir="ltr">LINQ</bdi> أصلاً."</p>
+<h3 id="q3-senior-var-richest-employeesorderbydescendinge-esalaryfirst-on-log-n-on-thenbyx-xid-skiptake"><bdi dir="ltr">Q3 (Senior):</bdi> مطور كتب <code>var richest = employees.OrderByDescending(e =&gt; e.Salary).First();</code> على قائمة من مليون موظف. كيف تحسّن هذا السطر من <code>O(N log N)</code> إلى <code>O(N)</code>؟ ولماذا نضيف <code>.ThenBy(x =&gt; x.Id)</code> قبل <code>Skip/Take</code>؟</h3>
+<p><strong>Model Answer:</strong>
+1. في .<bdi dir="ltr">NET 6+</bdi> نستخدم <strong><code>employees.MaxBy(e =&gt; e.Salary)</code></strong> (أو <code>MinBy</code>) الذي يمر على المليون موظف مرة واحدة فقط بتعقيد <strong><code>O(N)</code></strong> وذاكرة <strong><code>O(1)</code></strong> بدلاً من فرز المليون موظف وتخصيص مصفوفة <code>O(N)</code> بـ <code>OrderByDescending</code>!
+2. إضافة <strong><code>.ThenBy(x =&gt; x.Id)</code></strong> قبل <code>Skip</code>/<code>Take</code> تضمن <strong>Deterministic Ordering</strong>: فلو تساوى عدة صفوف في عمود الفرز (مثل <code>Price</code>), بدون <bdi dir="ltr">Tie-Breaker</bdi> فريد قد يرجّع <bdi dir="ltr">SQL Server</bdi> الصفوف بترتيب مختلف بين الصفحة 1 والصفحة 2 فتتكرر عناصر وتختفي أخرى!
+- <strong>Follow-up:</strong> هل <code>OrderBy().ThenBy().ThenBy()</code> يفرز القائمة 3 مرات في الذاكرة؟ (الإجابة: لا! يجمع المفاتيح ويفرزها <strong>مرة واحدة فقط</strong> عند أول <code>MoveNext()</code>!).
+- <strong>Red Flag Answer:</strong> "أكيد بيفزرها 3 مرات، عشان كده لازم نقلل <code>ThenBy</code>."</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المشغّل / الحيلة</th>
+<th>الصيغة المختصرة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>الترتيب المتعدد الصحيح</strong></td>
+<td><code>list.OrderBy(x =&gt; x.Dept).ThenByDescending(x =&gt; x.Salary).ThenBy(x =&gt; x.Id)</code></td>
+</tr>
+<tr>
+<td><strong>ترتيب الأنواع البدائية (.<bdi dir="ltr">NET 7+)</bdi></strong></td>
+<td><code>nums.Order()</code> · <code>nums.OrderDescending()</code></td>
+</tr>
+<tr>
+<td><strong>أكبر/أصغر عنصر في <code>O(N)</code> (.NET 6+)</strong></td>
+<td><code>list.MaxBy(x =&gt; x.Salary)</code> · <code>list.MinBy(x =&gt; x.Salary)</code></td>
+</tr>
+<tr>
+<td><strong>قلب <code>List&lt;T&gt;</code> بـ <bdi dir="ltr">LINQ</bdi> بدون تعديل الأصل</strong></td>
+<td><code>list.AsEnumerable().Reverse()</code> (تجنب <code>list.Reverse()</code> الـ <code>void</code>!)</td>
+</tr>
+<tr>
+<td><strong><bdi dir="ltr">Pagination</bdi> ثابت في <bdi dir="ltr">EF Core</bdi></strong></td>
+<td>أضف دائماً <code>.ThenBy(x =&gt; x.Id)</code> قبل <code>.Skip().Take()</code></td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

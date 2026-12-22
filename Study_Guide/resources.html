@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINQ — Session 01: Verified Official Resources (Microsoft Learn)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+/* Pygments light-friendly tokens */
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-var-dynamic-and-object.html">Unit 01</a><a href="02-anonymous-types.html">Unit 02</a><a href="03-linq-foundations-syntax-and-delegates.html">Unit 03</a><a href="04-deferred-vs-immediate-execution.html">Unit 04</a><a href="05-filtering-where-and-oftype.html">Unit 05</a><a href="06-projection-select-and-selectmany.html">Unit 06</a><a href="07-ordering-orderby-thenby-and-reverse.html">Unit 07</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-typing-anonymous-types-units-0102"><bdi dir="ltr">1. Typing &amp; Anonymous Types (Units 01–02)</bdi></a></li><li><a href="#2-linq-foundations-lambdas-execution-units-0304"><bdi dir="ltr">2. LINQ Foundations, Lambdas &amp; Execution (Units 03–04)</bdi></a></li><li><a href="#3-filtering-projection-ordering-units-0507"><bdi dir="ltr">3. Filtering, Projection &amp; Ordering (Units 05–07)</bdi></a></li><li><a href="#4-next-steps-mini-project"><bdi dir="ltr">4. Next Steps &amp; Mini Project</bdi></a></li></ul></nav>
+    <h1 id="linq-session-01-verified-official-resources-microsoft-learn">LINQ — Session 01: Verified Official Resources (Microsoft Learn)</h1>
+<blockquote>
+<p><strong>جميع الروابط رسمية (<bdi dir="ltr">Tier 1</bdi> — <bdi dir="ltr">Microsoft Learn)</bdi> وتم التحقق منها (<bdi dir="ltr">HTTP 200 OK)</bdi></strong> بتاريخ <code>2026-12-20</code> في <code>sources.json</code>.</p>
+</blockquote>
+<hr/>
+<h2 id="1-typing-anonymous-types-units-0102">1. Typing &amp; Anonymous Types (Units 01–02)</h2>
+<ol>
+<li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/implicitly-typed-local-variables">Implicitly typed local variables (var)</a></strong> — Microsoft Learn (2025) | <strong>Junior</strong>: قواعد <code>var</code> ومتى تستخدمها بوضوح.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/interop/using-type-dynamic">Using type dynamic</a></strong> — Microsoft Learn (2025) | <strong>Mid</strong>: كيف يعمل <code>dynamic</code> مع الـ <bdi dir="ltr">DLR</bdi> وقيوده.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/anonymous-types">Anonymous types</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Mid</strong>: قواعد <bdi dir="ltr">Anonymous Types</bdi>، و <code>Equals</code>، ودعم <code>with</code> في C# 10+.</li>
+</ol>
+<h2 id="2-linq-foundations-lambdas-execution-units-0304">2. LINQ Foundations, Lambdas &amp; Execution (Units 03–04)</h2>
+<ol>
+<li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/">Language Integrated Query (LINQ)</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Senior</strong>: البوابة الرسمية الشاملة لـ <bdi dir="ltr">LINQ</bdi> في .<bdi dir="ltr">NET.</bdi></li>
+<li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/introduction-to-linq-queries">Introduction to LINQ Queries</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Mid</strong>: شرح <bdi dir="ltr">Deferred vs Immediate Execution</bdi> و <bdi dir="ltr">Query vs Method Syntax.</bdi></li>
+<li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/lambda-expressions">Lambda expressions and anonymous functions</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Mid</strong>: الـ <bdi dir="ltr">Lambdas</bdi> والـ <bdi dir="ltr">Delegates</bdi> و <code>static</code> Lambdas.</li>
+</ol>
+<h2 id="3-filtering-projection-ordering-units-0507">3. Filtering, Projection &amp; Ordering (Units 05–07)</h2>
+<ol>
+<li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/filtering-data">Filtering Data (C#)</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Mid</strong>: المرجع الرسمي لـ <code>Where</code> و <code>OfType&lt;T&gt;</code>.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/projection-operations">Projection Operations (C#)</a></strong> — Microsoft Learn (2025) | <strong>Mid</strong>: المرجع الرسمي لـ <code>Select</code> و <code>SelectMany</code> والتسطيح.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/sorting-data">Sorting Data (C#)</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Mid</strong>: المرجع الرسمي لـ <code>OrderBy</code>, <code>ThenBy</code>, <code>Reverse</code>, و <code>Order()</code> (.NET 7+).</li>
+</ol>
+<hr/>
+<h2 id="4-next-steps-mini-project">4. Next Steps &amp; Mini Project</h2>
+<ul>
+<li><strong>الخطوة التالية:</strong> <strong>LINQ — Session 02</strong> (<code>GroupBy</code>, <code>Join</code>, <code>GroupJoin</code>, Aggregation <code>Sum</code>/<code>Aggregate</code>, Partitioning <code>Take</code>/<code>Skip</code>/<code>Chunk</code>, Set Operators <code>Distinct</code>/<code>Union</code>/<code>Except</code>/<code>Intersect</code>, Quantifiers <code>Any</code>/<code>All</code>, و <bdi dir="ltr">Element Operators</bdi> <code>First</code>/<code>Single</code>).</li>
+<li><strong>Mini Project:</strong> ابنِ <bdi dir="ltr">Console App</bdi> بـ <strong>.NET 10</strong> يحلل بيانات <code>Orders</code> و <code>Customers</code> (قائمة من 100 طلب متداخلة مع <code>OrderItems</code>) لتوليد تقارير مفلترة بـ <code>Where</code>/<code>OfType</code>، ومسطّحة بـ <code>SelectMany</code>، ومرتّبة بـ <code>OrderBy().ThenByDescending().ThenBy()</code> مع قياس الفرق بين <bdi dir="ltr">Deferred</bdi> و <bdi dir="ltr">Immediate Execution</bdi>!</li>
+</ul>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

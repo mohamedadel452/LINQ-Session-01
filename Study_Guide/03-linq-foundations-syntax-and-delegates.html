@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 03: LINQ Foundations — Local vs Remote (`IEnumerable` vs `IQueryable`), Query vs Method Syntax, Lambdas &amp; Delegates</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+/* Pygments light-friendly tokens */
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-var-dynamic-and-object.html">Unit 01</a><a href="02-anonymous-types.html">Unit 02</a><a href="03-linq-foundations-syntax-and-delegates.html">Unit 03</a><a href="04-deferred-vs-immediate-execution.html">Unit 04</a><a href="05-filtering-where-and-oftype.html">Unit 05</a><a href="06-projection-select-and-selectmany.html">Unit 06</a><a href="07-ordering-orderby-thenby-and-reverse.html">Unit 07</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-03-linq-foundations-local-vs-remote-ienumerable-vs-iqueryable-query-vs-method-syntax-lambdas-delegates">Unit 03: LINQ Foundations — Local vs Remote (<code>IEnumerable</code> vs <code>IQueryable</code>), Query vs Method Syntax, Lambdas &amp; Delegates</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Slides 21–36 (Section 03, What is LINQ, LINQ Operators, One Syntax Any Data Source, Local vs Remote Sequences, Why LINQ, Query vs Method Syntax, Quick Checks 28–33, &amp; Quick Recap Lambdas/Delegates 34–36)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 8/9/10 (<code>System.Linq</code>) · EF Core</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Slides 21–36</strong> القسم الثالث (<strong>SECTION 03 — LINQ Foundations</strong> + <strong>Quick Recap: Lambda Expressions &amp; Delegates</strong>):</p>
+<ul>
+<li><strong>Slide 22 &amp; 23 (<code>What is LINQ?</code> &amp; <code>LINQ Operators</code>):</strong></li>
+<li><strong>LINQ (Language Integrated Query)</strong> هي ميزة مدمجة في <bdi dir="ltr">C#/.NET (</bdi>في <code>System.Linq</code>) توفر <strong>لغة استعلام واحدة قوية (<bdi dir="ltr">Compile-Time Checked)</bdi></strong> للاستعلام عن أي مصدر بيانات عبر أكثر من <strong>40+ Standard Query Operator</strong> (مقسمة لفئات: <bdi dir="ltr">Filtering</bdi>, <bdi dir="ltr">Projection</bdi>, <bdi dir="ltr">Ordering</bdi>, <bdi dir="ltr">Grouping</bdi>, <bdi dir="ltr">Joining</bdi>, <bdi dir="ltr">Aggregation</bdi>, <bdi dir="ltr">Partitioning</bdi>, <bdi dir="ltr">Element</bdi>, <bdi dir="ltr">Quantifiers</bdi>, <bdi dir="ltr">Conversion).</bdi></li>
+<li><strong>Slide 24 (<code>One Syntax, Any Data Source</code>):</strong> نفس الصياغة تعمل على <strong>LINQ to Objects</strong> (<bdi dir="ltr">Lists/Arrays</bdi> في الذاكرة)، و <strong>LINQ to Entities / EF Core</strong> (قواعد بيانات <bdi dir="ltr">SQL Server)</bdi>، و <strong>LINQ to XML / JSON</strong>!</li>
+<li><strong>Slide 25 (<code>Local vs Remote Sequences</code> — أهم تمييز في عالم .<bdi dir="ltr">NET Backend</bdi>!):</strong></li>
+<li><strong>Local Sequences (<code>IEnumerable&lt;T&gt;</code>):</strong> البيانات موجودة بالفعل في <strong>الذاكرة (<bdi dir="ltr">RAM)</bdi></strong>؛ وتُنفذ الدوال عبر <strong>Delegates (<code>Func&lt;T, bool&gt;</code>)</strong> مباشرة في <bdi dir="ltr">C# (LINQ to Objects).</bdi></li>
+<li><strong>Remote Sequences (<code>IQueryable&lt;T&gt;</code>):</strong> البيانات موجودة في مصدر خارجي مثل <strong>SQL Server</strong>؛ وتستقبل الدوال <strong>Expression Trees (<code>Expression&lt;Func&lt;T, bool&gt;&gt;</code>)</strong> يترجمها الـ <bdi dir="ltr">LINQ Provider (</bdi>مثل <bdi dir="ltr">EF Core)</bdi> إلى <strong>جملة <bdi dir="ltr">SQL</bdi></strong> تُنفّذ على سيرفر قاعدة البيانات نفسه!</li>
+<li><strong>Slide 26 (<code>Why Use LINQ?</code>):</strong> كود أقصر وأوضح (<bdi dir="ltr">Declarative:</bdi> تصف <strong>ماذا</strong> تريد لا <strong>كيف</strong> تلف بـ <code>for</code> <bdi dir="ltr">loops</bdi>!)، <bdi dir="ltr">Compile-Time Type Safety</bdi> و <bdi dir="ltr">IntelliSense</bdi>، وقابلية تركيب الاستعلامات (<strong>Composability</strong>).</li>
+<li><strong>Slide 27 (<code>Query Syntax vs Method Syntax</code>):</strong></li>
+<li><strong>Method (Fluent) Syntax:</strong> استدعاء <bdi dir="ltr">Extension Methods</bdi> مع <bdi dir="ltr">Lambda Expressions (</bdi><code>numbers.Where(n =&gt; n &gt; 5).OrderBy(n =&gt; n)</code>).</li>
+<li><strong>Query (SQL-like) Syntax:</strong> صياغة تشبه <bdi dir="ltr">SQL (</bdi><code>from n in numbers where n &gt; 5 orderby n select n</code>). <strong>الـ <bdi dir="ltr">Compiler</bdi> يترجم <bdi dir="ltr">Query Syntax</bdi> داخلياً إلى <bdi dir="ltr">Method Syntax</bdi> قبل الـ <bdi dir="ltr">Compilation</bdi>!</strong></li>
+<li><strong>Slides 28–33 (<code>Quick Checks</code>) &amp; Slides 34–36 (<code>Quick Recap: Lambda Expressions &amp; Delegates</code>):</strong></li>
+<li><strong>Delegate:</strong> مؤشر آمن للنوع (<bdi dir="ltr">Type-Safe Function Pointer)</bdi>؛ أشهر الـ <bdi dir="ltr">Built-in Delegates</bdi> في .<bdi dir="ltr">NET:</bdi><ul>
+<li><strong><code>Func&lt;TIn, TResult&gt;</code>:</strong> يأخذ 0–16 معامل ويرجّع قيمة (مثل <code>Func&lt;int, bool&gt;</code> في <code>Where</code> و <code>Func&lt;Emp, string&gt;</code> في <code>Select</code>).</li>
+<li><strong><code>Action&lt;TIn&gt;</code>:</strong> يأخذ 0–16 معامل ولا يرجّع شيئاً (<code>void</code>).</li>
+<li><strong><code>Predicate&lt;T&gt;</code>:</strong> يأخذ معامل واحداً ويرجّع <code>bool</code> (يُستخدم مع <code>List&lt;T&gt;.Find</code>).</li>
+</ul>
+</li>
+<li><strong>Lambda Expression:</strong> دالة مجهولة مختصرة <code>(params) =&gt; expression</code> (مثلاً <code>n =&gt; n % 2 == 0</code>).</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Corrections</bdi> &amp; <bdi dir="ltr">Important Gaps (</bdi>نقاط حرجة في سوق العمل):</strong>
+1. <strong>متى تفشل <bdi dir="ltr">Query Syntax</bdi> وحدها (<bdi dir="ltr">Slide 27):</bdi></strong> عدة <bdi dir="ltr">Operators</bdi> أساسية في <bdi dir="ltr">LINQ</bdi> <strong>لا يوجد لها مقابل في <bdi dir="ltr">Query Syntax</bdi></strong> وتحتاج <strong>Method Syntax</strong> إجبارياً: <code>Count()</code>, <code>First()</code>, <code>Any()</code>, <code>All()</code>, <code>Take()</code>, <code>Skip()</code>, <code>OfType&lt;T&gt;()</code>, <code>Reverse()</code>, و <strong>Index Overloads</strong> لـ <code>Where</code>/<code>Select</code>! لذلك <strong>Method Syntax</strong> هي المعيار السائد في 90%+ من مشاريع .<bdi dir="ltr">NET</bdi> الحقيقية (بينما <bdi dir="ltr">Query Syntax</bdi> ممتازة في <code>SelectMany</code> المعقدة و <code>Join</code> المتعددة).
+2. <strong>خطر تحويل <code>IQueryable&lt;T&gt;</code> إلى <code>IEnumerable&lt;T&gt;</code> مبكراً:</strong> إذا كتبت <code>IEnumerable&lt;Order&gt; q = db.Orders;</code> ثم عملت <code>.Where(o =&gt; o.Total &gt; 1000)</code>، ستُسحب <strong>مليون صف كاملة من <bdi dir="ltr">SQL Server</bdi> إلى <bdi dir="ltr">RAM</bdi> السيرفر</strong> ثم تُفلتر في C#! حافظ دائماً على النوع <strong><code>IQueryable&lt;T&gt;</code></strong> حتى تضيف كل شروط <code>Where</code> و <code>OrderBy</code> و <code>Take</code> ثم نفّذ <code>ToListAsync()</code>!</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<ul>
+<li><strong>Method Syntax vs Query Syntax:</strong> كأنك بتطلب نفس الأوردر بطريقتين: الأولى بصيغة سلسلة أوامر (<code>قائمة.فلتر().رتّب().اختار()</code>) والتانية بصيغة جملة عربية قريبة من <bdi dir="ltr">SQL (</bdi><code>من القائمة حيث السعر &gt; 100 رتّب حسب الاسم اختر الاسم</code>). في الآخر، الـ <bdi dir="ltr">Compiler</bdi> بيترجم الاتنين <strong>لنفس الكود بالظبط</strong>!</li>
+<li><strong><code>IEnumerable&lt;T&gt;</code> vs <code>IQueryable&lt;T&gt;</code>:</strong></li>
+<li><strong><code>IEnumerable&lt;T&gt;</code> (Local):</strong> زي ما تطلب من المخزن يجيبلك <strong>كل الصناديق الـ 10,000</strong> لمكتبك (<code>RAM</code>) وتقعد إنت تنقّي منهم الصناديق الحمراء!</li>
+<li><strong><code>IQueryable&lt;T&gt;</code> (Remote):</strong> بتبعت لأمين المخزن ورقة شروط (<strong>Expression Tree -&gt; SQL <code>WHERE Color = 'Red'</code></strong>) فينقّيهم هو في المخزن ويبعتلك <strong>الـ 5 صناديق المطلوبة بس</strong>!</li>
+</ul>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-query-syntax-vs-method-syntax-built-in-delegates-verified-on-net-100">3.1 Query Syntax vs Method Syntax &amp; Built-in Delegates (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">19</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">};</span>
+
+<span class="c1">// 1) Method (Fluent) Syntax — الأكثر استخداماً في مشاريع .NET الحديثة</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">methodResult</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">numbers</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+
+<span class="c1">// 2) Query (SQL-like) Syntax — يترجمها الـ Compiler لنفس Method Syntax أعلاه بالضبط!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">queryResult</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">numbers</span>
+<span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10</span>
+<span class="w">    </span><span class="k">orderby</span><span class="w"> </span><span class="n">n</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+
+<span class="c1">// 3) Delegates Recap: Func / Action / Predicate</span>
+<span class="n">Func</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">isEven</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">          </span><span class="c1">// تأخذ int وترجع bool</span>
+<span class="n">Action</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">print</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">msg</span><span class="p">);</span><span class="w"> </span><span class="c1">// تأخذ string وترجع void</span>
+<span class="n">Predicate</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">isPositive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">            </span><span class="c1">// خاصة بـ List&lt;T&gt;.FindAll</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">evenNumbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">numbers</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">isEven</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">  </span><span class="c1">// تمرير Delegate مباشرة إلى LINQ!</span>
+<span class="n">print</span><span class="p">(</span><span class="s">$"Even count: {evenNumbers.Count}, All positive: {numbers.TrueForAll(isPositive)}"</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="32-how-ienumerablet-delegate-differs-internally-from-iqueryablet-expression-tree">3.2 How <code>IEnumerable&lt;T&gt;</code> (Delegate) Differs Internally From <code>IQueryable&lt;T&gt;</code> (Expression Tree)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// في Enumerable (LINQ to Objects): تأخذ كوداً مُترجماً (Func) للتنفيذ المباشر في الذاكرة</span>
+<span class="c1">// public static IEnumerable&lt;T&gt; Where&lt;T&gt;(this IEnumerable&lt;T&gt; source, Func&lt;T, bool&gt; predicate);</span>
+
+<span class="c1">// في Queryable (EF Core / SQL): تأخذ شجرة تعبيرات (Expression Tree) لتحليلها وترجمتها إلى SQL!</span>
+<span class="c1">// public static IQueryable&lt;T&gt; Where&lt;T&gt;(this IQueryable&lt;T&gt; source, Expression&lt;Func&lt;T, bool&gt;&gt; predicate);</span>
+</code></pre></div>
+<p>لأن <code>Expression&lt;Func&lt;T, bool&gt;&gt;</code> تمثّل الكود كـ <strong><bdi dir="ltr">Data Structure (</bdi>شجرة عقد: <code>BinaryExpression</code>, <code>MemberExpression</code>, <code>ConstantExpression</code>)</strong>، يستطيع <bdi dir="ltr">EF Core</bdi> قراءتها وترجمتها إلى <code>WHERE Salary &gt; 10000</code> في <bdi dir="ltr">SQL Server</bdi>!</p>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>كيف تعمل <bdi dir="ltr">Extension Methods</bdi> التي بُني عليها <bdi dir="ltr">LINQ</bdi> بالكامل؟</strong>
+   كل مشغلات <bdi dir="ltr">LINQ (</bdi><code>Where</code>, <code>Select</code>, <code>OrderBy</code>) هي <strong>Static Extension Methods</strong> معرفة في الكلاس الساكن <code>System.Linq.Enumerable</code> (لـ <code>IEnumerable&lt;T&gt;</code>) و <code>System.Linq.Queryable</code> (لـ <code>IQueryable&lt;T&gt;</code>) باستخدام الكلمة المفتاحية <code>this</code> قبل المعامل الأول! لذلك يمكنك كتابة <bdi dir="ltr">Extension Method</bdi> مخصصة لمشروعك مثل <code>.WhereActive()</code> وتندمج بسلاسة في سلسلة <bdi dir="ltr">LINQ</bdi>!</li>
+<li><strong>لا تستخدم <bdi dir="ltr">C# Methods</bdi> غير قابلة للترجمة داخل <code>IQueryable&lt;T&gt;</code>:</strong>
+   لو كتبت في <bdi dir="ltr">EF Core:</bdi> <code>db.Employees.Where(e =&gt; MyCustomCSharpHelper(e.Name))</code>، سينفجر <bdi dir="ltr">EF Core</bdi> بـ <code>InvalidOperationException: The LINQ expression could not be translated</code> لأن <bdi dir="ltr">SQL Server</bdi> لا يعرف شيئاً عن دالة <code>MyCustomCSharpHelper</code>!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-ienumerablet-vs-iqueryablet-the-1-net-backend-interview-comparison">5.1 <code>IEnumerable&lt;T&gt;</code> vs <code>IQueryable&lt;T&gt;</code> (The #1 .NET Backend Interview Comparison!)</h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th><code>IEnumerable&lt;T&gt;</code> (Local)</th>
+<th><code>IQueryable&lt;T&gt;</code> (Remote)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>الـ <bdi dir="ltr">Namespace</bdi></strong></td>
+<td><code>System.Collections.Generic</code> + <code>System.Linq.Enumerable</code></td>
+<td><code>System.Linq.Queryable</code> (يرث من <code>IEnumerable&lt;T&gt;</code>)</td>
+</tr>
+<tr>
+<td><strong>معامل الـ <bdi dir="ltr">Lambda</bdi></strong></td>
+<td><strong><code>Func&lt;T, bool&gt;</code></strong> (<bdi dir="ltr">Delegate</bdi> مُنفّذ في <bdi dir="ltr">C#)</bdi></td>
+<td><strong><code>Expression&lt;Func&lt;T, bool&gt;&gt;</code></strong> (<bdi dir="ltr">Expression Tree</bdi> تُترجم لـ <bdi dir="ltr">SQL)</bdi></td>
+</tr>
+<tr>
+<td><strong>أين تُنفّذ الفلترة؟</strong></td>
+<td>في <strong>ذاكرة السيرفر (<bdi dir="ltr">In-Memory / Client-Side)</bdi></strong></td>
+<td>في <strong>قاعدة البيانات (<bdi dir="ltr">SQL Server / Server-Side)</bdi></strong></td>
+</tr>
+<tr>
+<td><strong>الأداء مع الجداول الضخمة</strong></td>
+<td>كارثي إذا سحبت الجدول كاملاً للذاكرة!</td>
+<td><strong>ممتاز</strong> (يسحب فقط الصفوف المطابقة و <code>TOP N</code>)</td>
+</tr>
+<tr>
+<td><strong>دعم <bdi dir="ltr">Custom C# Methods</bdi></strong></td>
+<td>نعم بالكامل</td>
+<td>لا (فقط ما يترجم إلى <bdi dir="ltr">SQL</bdi>!)</td>
+</tr>
+<tr>
+<td><strong>الاستخدام المثالي</strong></td>
+<td><code>List&lt;T&gt;</code>, <bdi dir="ltr">Arrays</bdi>, <bdi dir="ltr">Collections</bdi> في الذاكرة</td>
+<td><strong><bdi dir="ltr">EF Core /</bdi> قواعد البيانات البعيدة</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-method-syntax-vs-query-syntax">5.2 Method Syntax vs Query Syntax</h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>Method (Fluent) Syntax</th>
+<th>Query (SQL-like) Syntax</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>الشمولية</strong></td>
+<td><strong>تدعم 100% من كل <bdi dir="ltr">LINQ Operators</bdi></strong></td>
+<td>تدعم مجموعة فرعية فقط (تفتقد <code>Count</code>, <code>First</code>, <code>Take</code>, <code>OfType</code>, Index Overloads)</td>
+</tr>
+<tr>
+<td><strong>الأداء</strong></td>
+<td>متطابقان 100% (الـ <bdi dir="ltr">Compiler</bdi> يحول <bdi dir="ltr">Query -&gt; Method</bdi>!)</td>
+<td>متطابقان 100%</td>
+</tr>
+<tr>
+<td><strong>القراءة</strong></td>
+<td>الأنظف للعمليات المتسلسلة والـ <bdi dir="ltr">Pipelines</bdi></td>
+<td>أوضح في <code>Join</code> المتعددة و <code>SelectMany</code> المتداخلة (<code>from a in A from b in a.Items</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> اعتمد <strong>Method Syntax</strong> كمعيار أساسي في مشاريع .<bdi dir="ltr">NET</bdi>، واحتفظ بالبيانات كـ <strong><code>IQueryable&lt;T&gt;</code></strong> عند الاستعلام من <bdi dir="ltr">EF Core</bdi> حتى آخر لحظة (<code>ToListAsync()</code>).</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong>LINQ (Language Integrated Query):</strong> واجهة استعلام موحدة مدمجة في <bdi dir="ltr">C#</bdi> للتعامل مع المجموعات في الذاكرة وقواعد البيانات و <bdi dir="ltr">XML/JSON.</bdi></li>
+<li><strong><code>IEnumerable&lt;T&gt;</code>:</strong> واجهة تمثل تسلسلاً محلياً في الذاكرة يُقرأ عنصراً بعنصر عبر <code>GetEnumerator()</code>.</li>
+<li><strong><code>IQueryable&lt;T&gt;</code>:</strong> واجهة تمثل استعلاماً ضد مصدر بيانات بعيد يُبنى كـ <bdi dir="ltr">Expression Tree</bdi> ويُترجم إلى <bdi dir="ltr">SQL.</bdi></li>
+<li><strong>Expression Tree (<code>Expression&lt;Func&lt;T, bool&gt;&gt;</code>):</strong> تمثيل الكود البرمجي كبنية شجرية يمكن للـ <bdi dir="ltr">Providers (</bdi>مثل <bdi dir="ltr">EF Core)</bdi> فحصها وترجمتها للغة أخرى (<bdi dir="ltr">T-SQL).</bdi></li>
+<li><strong>Lambda Expression:</strong> صيغة مختصرة لتعريف دالة مجهولة (<code>x =&gt; x &gt; 5</code>) تُمرر كـ <bdi dir="ltr">Delegate</bdi> أو <bdi dir="ltr">Expression Tree.</bdi></li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في <bdi dir="ltr">Repositories</bdi> حقيقية بـ <bdi dir="ltr">ASP.NET Core + EF Core</bdi>، نبني فلاتر ديناميكية متراكمة (<bdi dir="ltr">Dynamic Filtering)</bdi> باستخدام قابلية تركيب <strong><code>IQueryable&lt;T&gt;</code></strong> بدون سحب صف واحد حتى <code>ToListAsync()</code>:</p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="n">IQueryable</span><span class="o">&lt;</span><span class="n">Product</span><span class="o">&gt;</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Products</span><span class="p">.</span><span class="n">AsNoTracking</span><span class="p">();</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">filter</span><span class="p">.</span><span class="n">Category</span><span class="p">))</span>
+<span class="w">    </span><span class="n">query</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">query</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Category</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">filter</span><span class="p">.</span><span class="n">Category</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">filter</span><span class="p">.</span><span class="n">MaxPrice</span><span class="p">.</span><span class="n">HasValue</span><span class="p">)</span>
+<span class="w">    </span><span class="n">query</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">query</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">filter</span><span class="p">.</span><span class="n">MaxPrice</span><span class="p">.</span><span class="n">Value</span><span class="p">);</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">ProductDto</span><span class="o">&gt;</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">query</span>
+<span class="w">    </span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ProductDto</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="p">))</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Take</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToListAsync</span><span class="p">(</span><span class="n">ct</span><span class="p">);</span><span class="w"> </span><span class="c1">// جملة SQL واحدة نظيفة بـ WHERE و TOP(20)!</span>
+</code></pre></div>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-dbsett-ienumerablet-where"><bdi dir="ltr">Mistake 1:</bdi> تخزين <code>DbSet&lt;T&gt;</code> في متغير <code>IEnumerable&lt;T&gt;</code> قبل <code>.Where()</code>!</h3>
+<p><strong><bdi dir="ltr">BAD (</bdi>يسحب كل صفوف الجدول — مليون صف! — إلى <bdi dir="ltr">RAM</bdi> ثم يفلتر في <bdi dir="ltr">C#</bdi>!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="n">IEnumerable</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Orders</span><span class="p">;</span><span class="w"> </span><span class="c1">// كارثة! تحوّل لـ Local Sequence!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">bigOrders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">Total</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">10000m</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>احتفظ بـ <code>IQueryable&lt;Order&gt;</code> أو <code>var</code> حتى يترجم <code>WHERE Total &gt; 10000</code> إلى <bdi dir="ltr">SQL</bdi>!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="n">IQueryable</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Orders</span><span class="p">.</span><span class="n">AsNoTracking</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">bigOrders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">Total</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">10000m</span><span class="p">).</span><span class="n">ToListAsync</span><span class="p">(</span><span class="n">ct</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="mistake-2-linq-numberswheren-n-3-slide-80-exercise-8"><bdi dir="ltr">Mistake 2:</bdi> تجاهل القيمة المرجعة من <bdi dir="ltr">LINQ (</bdi><code>numbers.Where(n =&gt; n &gt; 3);</code> — Slide 80 Exercise #8!)</h3>
+<p><strong>BAD:</strong> <code>numbers.Where(n =&gt; n &gt; 3);</code> -&gt; <strong>لا يغيّر <code>numbers</code> أبداً!</strong> لأن كل مشغلات <bdi dir="ltr">LINQ</bdi> نقية (<bdi dir="ltr">Pure/Non-Mutating)</bdi> وترجّع تسلسلاً جديداً!<br/>
+<strong>GOOD:</strong> <code>var filtered = numbers.Where(n =&gt; n &gt; 3).ToList();</code>.</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>استخدم <bdi dir="ltr">Method Syntax</bdi> افتراضياً</strong>، ولا تخلطها مع <bdi dir="ltr">Query Syntax</bdi> إلا عند الحاجة الحقيقية في الـ <bdi dir="ltr">Multi-Joins.</bdi></li>
+<li><strong>لا تحوّل <code>IQueryable&lt;T&gt;</code> إلى <code>IEnumerable&lt;T&gt;</code> (أو تستدعي <code>.ToList()</code>) مبكراً</strong> قبل تطبيق <code>Where</code>, <code>OrderBy</code>, <code>Skip</code>, <code>Take</code>, <code>Select</code>.</li>
+<li><strong>اكتب <bdi dir="ltr">Extension Methods</bdi> نظيفة ومعبرة</strong> (<code>query.WhereActive()</code>) لتجنب تكرار نفس شروط الـ <bdi dir="ltr">Lambda</bdi> عبر المشروع.</li>
+<li><strong>تذكر دائماً أن <bdi dir="ltr">LINQ</bdi> لا يعدّل الـ <bdi dir="ltr">Collection</bdi> الأصلية</strong>؛ خزّن النتيجة في متغير جديد!</li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>لماذا يُعد إرجاع <code>IQueryable&lt;T&gt;</code> من طبقة الـ <bdi dir="ltr">Repository</bdi> قراراً معمارياً مثيراً للجدل؟</strong>
+  إرجاع <code>IQueryable&lt;T&gt;</code> من <bdi dir="ltr">Repository</bdi> يمنح مرونة عالية للتركيب، لكنه يسرّب تفاصيل <bdi dir="ltr">EF Core</bdi> و <bdi dir="ltr">SQL</bdi> للطبقات العليا (قد يكتب مطور آخر <code>Where(x =&gt; CSharpMethod(x))</code> فينهار في الـ <bdi dir="ltr">Runtime</bdi>!). في <bdi dir="ltr">Clean Architecture</bdi>، يفضّل الـ <bdi dir="ltr">Seniors</bdi> إما إبقاء <code>IQueryable&lt;T&gt;</code> داخل الـ <bdi dir="ltr">Query Handler / Specification Pattern</bdi>، وإما إرجاع <code>IReadOnlyList&lt;TDto&gt;</code> جاهزاً من الـ <bdi dir="ltr">Repository</bdi>!</li>
+<li><strong>تأثير <bdi dir="ltr">Closures</bdi> في <bdi dir="ltr">Lambdas:</bdi></strong> عند استخدام متغير محلي داخل <bdi dir="ltr">Lambda (</bdi><code>int min = 10; list.Where(x =&gt; x &gt; min)</code>), يولّد الـ <bdi dir="ltr">Compiler</bdi> كلاساً خفياً (<bdi dir="ltr">Display Class)</bdi> على الـ <bdi dir="ltr">Heap</bdi> لالتقاط المتغير (<code>Closure Allocation</code>). في الـ <bdi dir="ltr">Hot Paths</bdi> عالية التردد، تجنب التقاط متغيرات محلية غير ضرورية (أو استخدم <code>static</code> <bdi dir="ltr">Lambdas</bdi> في <bdi dir="ltr">C# 9+:</bdi> <code>static x =&gt; x &gt; 10</code> لمنع الـ <bdi dir="ltr">Closure Allocation</bdi> تماماً!).</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-linq-query-syntax-method-syntax"><bdi dir="ltr">Q1 (Junior):</bdi> ما هو <bdi dir="ltr">LINQ</bdi>، وما الفرق بين <bdi dir="ltr">Query Syntax</bdi> و <bdi dir="ltr">Method Syntax</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+<strong>LINQ (Language Integrated Query)</strong> هي صياغة استعلام مدمجة في <bdi dir="ltr">C#</bdi> تتيح الاستعلام عن الذاكرة وقواعد البيانات و <bdi dir="ltr">XML</bdi> بأسلوب موحد وآمن وقت الـ <bdi dir="ltr">Compile.</bdi> <strong>Method Syntax</strong> تستخدم <bdi dir="ltr">Extension Methods</bdi> و <bdi dir="ltr">Lambda Expressions</bdi> وتدعم 100% من المشغلات، بينما <strong>Query Syntax</strong> تشبه <bdi dir="ltr">SQL</bdi> وتدعم مجموعة فرعية فقط؛ ولا يوجد أي فرق في الأداء لأن الـ <bdi dir="ltr">Compiler</bdi> يترجم <bdi dir="ltr">Query Syntax</bdi> إلى <bdi dir="ltr">Method Syntax</bdi> وقت الترجمة.
+- <strong>Follow-up:</strong> إيه الفرق بين <code>Func&lt;T, bool&gt;</code> و <code>Action&lt;T&gt;</code>؟ (الإجابة: <code>Func</code> ترجّع قيمة دائماً — آخر <bdi dir="ltr">Type Parameter</bdi> هو الـ <bdi dir="ltr">Return Type</bdi>؛ أما <code>Action</code> فترجّع <code>void</code>).
+- <strong>Red Flag Answer:</strong> "<bdi dir="ltr">Query Syntax</bdi> أسرع لأنها بتتكلم مع <bdi dir="ltr">SQL</bdi> مباشرة."</p>
+<h3 id="q2-mid-ienumerablet-iqueryablet-net-ef-core"><bdi dir="ltr">Q2 (Mid):</bdi> اشرح الفرق الجوهري بين <code>IEnumerable&lt;T&gt;</code> و <code>IQueryable&lt;T&gt;</code> في .<bdi dir="ltr">NET</bdi>، وما الكارثة التي تحدث عند الخلط بينهما في <bdi dir="ltr">EF Core</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+<code>IEnumerable&lt;T&gt;</code> تعمل على <strong>Local Sequences</strong> في الذاكرة وتستقبل <code>Func&lt;T, bool&gt;</code> (<bdi dir="ltr">Delegate</bdi> مُنفّذ في <bdi dir="ltr">C#)</bdi>، بينما <code>IQueryable&lt;T&gt;</code> تعمل على <strong>Remote Sequences</strong> (مثل <bdi dir="ltr">SQL Server</bdi> عبر <bdi dir="ltr">EF Core)</bdi> وتستقبل <code>Expression&lt;Func&lt;T, bool&gt;&gt;</code> (<bdi dir="ltr">Expression Tree)</bdi> يُترجم إلى <bdi dir="ltr">SQL</bdi> ويُنفّذ على السيرفر. الكارثة تحدث عند تحويل <code>DbSet&lt;T&gt;</code> إلى <code>IEnumerable&lt;T&gt;</code> (أو استدعاء <code>.ToList()</code>) قبل <code>.Where()</code>، مما يسحب الجدول كاملاً عبر الشبكة إلى <bdi dir="ltr">RAM</bdi> السيرفر ثم يفلتره في <bdi dir="ltr">C#</bdi>!
+- <strong>Follow-up:</strong> ماذا يحدث لو استدعيت <bdi dir="ltr">C# Custom Method</bdi> داخل <code>IQueryable.Where()</code>؟ (الإجابة: يفشل <bdi dir="ltr">EF Core</bdi> وقت التشغيل لأنه لا يستطيع ترجمتها إلى <bdi dir="ltr">SQL).
+-</bdi> <strong>Red Flag Answer:</strong> "الاثنين بيترجموا لـ <bdi dir="ltr">SQL</bdi> طالما مصدرهم <code>DbContext</code>."</p>
+<h3 id="q3-senior-heap-lambda-expression-closure-closure-allocation"><bdi dir="ltr">Q3 (Senior):</bdi> ماذا يحدث في الذاكرة (<bdi dir="ltr">Heap)</bdi> عند استخدام متغير خارجي داخل <bdi dir="ltr">Lambda Expression (Closure)</bdi>، وكيف تمنع الـ <bdi dir="ltr">Closure Allocation</bdi> في الكود الحساس للأداء؟</h3>
+<p><strong>Model Answer:</strong>
+عندما تلتقط <bdi dir="ltr">Lambda</bdi> متغيراً محلياً خارجياً (<code>int limit = 10; items.Where(x =&gt; x &gt; limit)</code>), يولّد الـ <bdi dir="ltr">Compiler</bdi> كلاساً مساعداً (<strong>Closure / Display Class</strong>) ويخصصه على الـ <strong>Heap</strong> ليحتفظ بالمتغير، مما يزيد ضغط الـ <bdi dir="ltr">GC</bdi> داخل الحلقات الساخنة. في <bdi dir="ltr">C# 9+</bdi> يمكن استخدام <strong><code>static</code> Lambda (<code>static x =&gt; x &gt; 10</code>)</strong> لإجبار الـ <bdi dir="ltr">Compiler</bdi> على منع التقاط أي متغير خارجي وضمان صفر <bdi dir="ltr">Closure Allocation</bdi>!
+- <strong>Follow-up:</strong> لماذا لم يتغير <code>numbers</code> بعد تنفيذ <code>numbers.Where(n =&gt; n &gt; 3);</code>؟ (الإجابة: مشغلات <bdi dir="ltr">LINQ</bdi> وظيفية/نقية ترجّع تسلسلاً جديداً ولا تعدّل المصدر أبداً).
+- <strong>Red Flag Answer:</strong> "الـ <bdi dir="ltr">Lambdas</bdi> دايماً بتتحط على الـ <bdi dir="ltr">Stack</bdi> ومفيش منها أي <bdi dir="ltr">Allocation.</bdi>"</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>القاعدة السريعة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>IEnumerable&lt;T&gt;</code></strong></td>
+<td>Local (RAM) · <code>Func&lt;T, bool&gt;</code> · LINQ to Objects</td>
+</tr>
+<tr>
+<td><strong><code>IQueryable&lt;T&gt;</code></strong></td>
+<td>Remote (SQL) · <code>Expression&lt;Func&lt;T, bool&gt;&gt;</code> · يُترجم إلى <bdi dir="ltr">SQL</bdi> في <bdi dir="ltr">EF Core</bdi></td>
+</tr>
+<tr>
+<td><strong>Syntax</strong></td>
+<td><bdi dir="ltr">Method Syntax</bdi> تدعم 100% من <bdi dir="ltr">Operators</bdi> · <bdi dir="ltr">Query Syntax</bdi> تُترجم إلى <bdi dir="ltr">Method Syntax</bdi></td>
+</tr>
+<tr>
+<td><strong>Delegates</strong></td>
+<td><code>Func&lt;In, Out&gt;</code> (يرجع قيمة) · <code>Action&lt;In&gt;</code> (<code>void</code>) · <code>Predicate&lt;In&gt;</code> (<code>bool</code>)</td>
+</tr>
+<tr>
+<td><strong>قاعدة نقاء <bdi dir="ltr">LINQ</bdi></strong></td>
+<td><bdi dir="ltr">LINQ</bdi> لا يعدّل المجموعة الأصلية أبداً — خزّن النتيجة دائماً!</td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

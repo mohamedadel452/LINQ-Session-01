@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 05: Filtering Operators — `Where()`, Index Overload &amp; `OfType&lt;T&gt;()` (التصفية باحتراف)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+/* Pygments light-friendly tokens */
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-var-dynamic-and-object.html">Unit 01</a><a href="02-anonymous-types.html">Unit 02</a><a href="03-linq-foundations-syntax-and-delegates.html">Unit 03</a><a href="04-deferred-vs-immediate-execution.html">Unit 04</a><a href="05-filtering-where-and-oftype.html">Unit 05</a><a href="06-projection-select-and-selectmany.html">Unit 06</a><a href="07-ordering-orderby-thenby-and-reverse.html">Unit 07</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-05-filtering-operators-where-index-overload-oftypet">Unit 05: Filtering Operators — <code>Where()</code>, Index Overload &amp; <code>OfType&lt;T&gt;()</code> (التصفية باحتراف)</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Slides 43–52 (Section 05, <code>Where()</code>, <code>Where()</code> Index Overload, <code>OfType&lt;T&gt;()</code>, &amp; Quick Checks 47–52)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 8/9/10 (<code>System.Linq</code>)</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Slides 43–52</strong> القسم الخامس (<strong>SECTION 05 — Filtering: Selecting elements with <code>Where</code> and <code>OfType</code></strong>):</p>
+<ul>
+<li><strong>Slide 44 (<code>Where()</code> — The Most Common Filter):</strong></li>
+<li>مشغّل <strong>Deferred Streaming</strong> يختار العناصر التي تحقق شرطاً منطقياً (<code>Func&lt;T, bool&gt;</code>).</li>
+<li>يدعم الشروط البسيطة (<code>n =&gt; n &gt; 10</code>) والمركّبة (<code>e =&gt; e.Department == "IT" &amp;&amp; e.Salary &gt;= 15000m</code>)، ويمكن ربط عدة <code>.Where()</code> متتالية (تُعامل كـ <code>AND</code>!).</li>
+<li><strong>ملاحظة حاسمة:</strong> إذا لم يطابق أي عنصر الشرط، لا يرجّع <code>null</code> أبداً بل يرجّع <strong>تسلسلاً فارغاً (<code>Empty Sequence</code>)</strong> — فلا تحتاج فحص <code>if (result != null)</code>!</li>
+<li><strong>Slide 45 (<code>Where()</code> — Index Overload):</strong></li>
+<li>النسخة الثانية (<bdi dir="ltr">Overload)</bdi> من <code>Where</code> تستقبل <strong>العنصر + موقعه (<code>index</code>, يبدأ من <code>0</code>)</strong>: <code>Func&lt;T, int, bool&gt;</code>:
+    <code>names.Where((name, index) =&gt; index % 2 == 0)</code> (جلب العناصر في المواقع الزوجية <code>0, 2, 4</code>!).</li>
+<li><strong>هام:</strong> هذا الـ <bdi dir="ltr">Overload</bdi> متاح في <strong><bdi dir="ltr">Method Syntax</bdi> فقط</strong> (لا يوجد له مقابل في <bdi dir="ltr">Query Syntax)</bdi>، و <strong>لا يُترجم إلى <bdi dir="ltr">SQL</bdi> في <bdi dir="ltr">EF Core</bdi>!</strong></li>
+<li><strong>Slide 46 (<code>OfType&lt;T&gt;()</code> — Filter by Type):</strong></li>
+<li>مشغّل <strong>Deferred Streaming</strong> يفلتر مجموعة مختلطة (مثل <code>ArrayList</code> أو <code>object[]</code> أو قائمة كائنات وراثية <code>List&lt;Animal&gt;</code>) ويرجّع <strong>فقط العناصر التي تنتمي للنوع <code>T</code> (أو ترث منه)</strong>، ويتجاهل بأمان أي نوع آخر أو قيم <code>null</code> بدون رمي أي <bdi dir="ltr">Exception</bdi>!</li>
+<li>مثال: <code>mixedList.OfType&lt;string&gt;()</code> يرجّع فقط النصوص كـ <code>IEnumerable&lt;string&gt;</code> (مُحوّلة وجاهزة!).</li>
+<li><strong>Slides 47–52 (<code>Quick Checks</code>):</strong> 6 تمارين سريعة على <code>Where</code>، الشروط المركبة، <bdi dir="ltr">Index Overload</bdi>، و <code>OfType&lt;T&gt;()</code>.</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Corrections</bdi> &amp; <bdi dir="ltr">Important Gaps (</bdi>نقاط حرجة لم تغطِّها السلايدز):</strong>
+1. <strong><code>OfType&lt;T&gt;()</code> مقابل <code>Cast&lt;T&gt;()</code> (فخ انترفيو كلاسيكي!):</strong>
+   - <strong><code>OfType&lt;int&gt;()</code>:</strong> يفلتر بأمان ويتجاهل العناصر غير المطابقة (لا يرمي <bdi dir="ltr">Exception</bdi>!).
+   - <strong><code>Cast&lt;int&gt;()</code>:</strong> يحاول تحويل <strong>كل عنصر</strong> إلى <code>int</code>، وأول عنصر غير مطابق يرمي <strong><code>InvalidCastException</code></strong> فوراً!
+2. <strong><code>OfType&lt;T&gt;()</code> مع الوراثة (<bdi dir="ltr">Polymorphism)</bdi> و <code>null</code>:</strong> في قائمة <code>List&lt;Shape&gt;</code> فيها <code>Circle</code> و <code>Rectangle</code> و <code>null</code>، استدعاء <code>.OfType&lt;Circle&gt;()</code> يرجّع كل كائنات <code>Circle</code> (وأي كلاس يرث من <code>Circle</code>) و <strong>يتجاهل <code>null</code> تلقائياً</strong>!</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<ul>
+<li><strong><code>Where()</code>:</strong> زي <strong>مصفاة الشاي</strong>؛ بتكب الميه والورق (<code>Source</code>)، والمصفاة بتعدّي بس اللي يطابق الشرط (<code>true</code>) وتسيب الباقي، من غير ما تغيّر الكوباية الأصلية!</li>
+<li><strong><code>Where((item, index) =&gt; index % 2 == 0)</code>:</strong> زي <strong>الطابور في المدرسة</strong> لما الأستاذ يقول: "الطلاب اللي واقفين في الأرقام الزوجية (<code>index % 2 == 0</code>) واللي طولهم فوق 160 سم يطلعوا قدام!".</li>
+<li><strong><code>OfType&lt;T&gt;()</code>:</strong> زي <strong>صندوق فيه مفاتيح وأقلام وعملات معدنية (<code>object[]</code>)</strong> وجبت <strong>مغناطيس (<code>OfType&lt;Key&gt;()</code>)</strong>! المغناطيس بيسحب المفاتيح بس ويتجاهل الأقلام والبلاستيك بهدوء من غير ما يزعل (<code>No Exception</code>)! بينما <strong><code>Cast&lt;Key&gt;()</code></strong> لو لقى قلم واحد يرمي الصندوق كله ويصوّت (<code>InvalidCastException</code>)!</li>
+</ul>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-complete-runnable-c-examples-verified-on-net-100">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">record</span><span class="w"> </span><span class="nf">Employee</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Dept</span><span class="p">,</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Salary</span><span class="p">);</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Employee</span><span class="o">&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="p">,</span><span class="w"> </span><span class="s">"IT"</span><span class="p">,</span><span class="w"> </span><span class="mf">25000m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Sara"</span><span class="p">,</span><span class="w">  </span><span class="s">"HR"</span><span class="p">,</span><span class="w"> </span><span class="mf">18000m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="s">"Omar"</span><span class="p">,</span><span class="w">  </span><span class="s">"IT"</span><span class="p">,</span><span class="w"> </span><span class="mf">20000m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="s">"Mona"</span><span class="p">,</span><span class="w">  </span><span class="s">"IT"</span><span class="p">,</span><span class="w"> </span><span class="mf">14000m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="s">"Kareem"</span><span class="p">,</span><span class="s">"Finance"</span><span class="p">,</span><span class="w"> </span><span class="mf">22000m</span><span class="p">)</span>
+<span class="p">};</span>
+
+<span class="c1">// 1) Basic &amp; Chained Where (Deferred Streaming)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">seniorIt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Dept</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"IT"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Salary</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">20000m</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// Ahmed, Omar</span>
+
+<span class="c1">// 2) Where with Index Overload (Method Syntax Only!)</span>
+<span class="c1">// اختيار الموظفين في المواقع الزوجية (index 0, 2, 4)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">evenPositions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Where</span><span class="p">((</span><span class="n">emp</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">emp</span><span class="p">.</span><span class="n">Salary</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">20000m</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">emp</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">emp</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// Ahmed (0), Omar (2), Kareem (4)</span>
+
+<span class="c1">// 3) OfType&lt;T&gt;() على مصفوفة مختلطة (يتجاهل غير المطابق و null بأمان!)</span>
+<span class="kt">object?</span><span class="p">[]</span><span class="w"> </span><span class="n">mixed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="mf">25.5</span><span class="p">,</span><span class="w"> </span><span class="s">"Sara"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="k">true</span><span class="p">];</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">onlyStrings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mixed</span><span class="p">.</span><span class="n">OfType</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="p">().</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// ["Ahmed", "Sara"]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">onlyInts</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">mixed</span><span class="p">.</span><span class="n">OfType</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">().</span><span class="n">ToList</span><span class="p">();</span><span class="w">    </span><span class="c1">// [10, 42] — لاحظ: 25.5 هو double فلن يُضم!</span>
+
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Senior IT: {string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", seniorIt.Select(e =&gt; e.Name))}"</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Even Pos:  {string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", evenPositions)}"</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Strings:   {string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", onlyStrings)} | Ints: {string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", onlyInts)}"</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="32-where-oftypet-with-inheritance-tph-polymorphism">3.2 <code>Where</code> + <code>OfType&lt;T&gt;</code> with Inheritance (TPH / Polymorphism)</h3>
+<p>في <bdi dir="ltr">EF Core (</bdi>مع <bdi dir="ltr">Table-Per-Hierarchy Inheritance</bdi> مثل <code>Payment</code> -&gt; <code>CreditCardPayment</code>, <code>CashPayment</code>):
+<code>db.Payments.OfType&lt;CreditCardPayment&gt;()</code> يُترجم مباشرة إلى <bdi dir="ltr">SQL</bdi> نظيف: <strong><code>WHERE Discriminator = 'CreditCardPayment'</code></strong>!</p>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>لماذا <code>Where(a).Where(b)</code> أبطأ قليلاً في الذاكرة من <code>Where(x =&gt; a(x) &amp;&amp; b(x))</code>؟</strong>
+   في <strong>LINQ to Objects</strong>، ربط سلسلتين <code>.Where(a).Where(b)</code> ينشئ <bdi dir="ltr">Iterator</bdi> مدمج (الـ .<bdi dir="ltr">NET</bdi> الحديث يدمجه داخلياً في <code>WhereListIterator</code> بـ <code>CombinePredicates</code>!)، لكن الشرط الواحد <code>&amp;&amp;</code> أوضح وأسرع قليلاً عند القراءة. أما في <strong>EF Core (<code>IQueryable</code>)</strong>، فيُدمجان تلقائياً في جملة <code>WHERE (a) AND (b)</code> واحدة متطابقة!</li>
+<li><strong>حيلة الـ <bdi dir="ltr">Null-Safe Filtering</bdi> في <bdi dir="ltr">C#</bdi> الحديثة (<code>OfType&lt;string&gt;()</code> أو <code>Where(x =&gt; x is not null)</code>):</strong>
+   لو عندك <code>List&lt;string?&gt; names = ["Ali", null, "Sara"];</code> وأردت قائمة غير قابلة للـ <code>null</code> (<code>IEnumerable&lt;string&gt;</code>) بدون تحذيرات <bdi dir="ltr">Nullable Compiler:</bdi> كتابة <code>names.OfType&lt;string&gt;()</code> ترجّع فوراً <code>IEnumerable&lt;string&gt;</code> (<bdi dir="ltr">non-nullable)</bdi> خالية من الـ <code>null</code>!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-where-vs-oftypet-vs-castt">5.1 <code>Where()</code> vs <code>OfType&lt;T&gt;()</code> vs <code>Cast&lt;T&gt;()</code></h3>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>الوظيفة</th>
+<th>سلوكه عند عنصر غير مطابق / <code>null</code></th>
+<th>نوع الإرجاع</th>
+<th>هل يدعم <bdi dir="ltr">Query Syntax</bdi>؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Where(predicate)</code></strong></td>
+<td>تصفية بناءً على شرط منطقي (<code>bool</code>)</td>
+<td>يستبعد العنصر بهدوء</td>
+<td><code>IEnumerable&lt;TSource&gt;</code> (نفس النوع)</td>
+<td>نعم (ما عدا <bdi dir="ltr">Index Overload)</bdi></td>
+</tr>
+<tr>
+<td><strong><code>OfType&lt;TResult&gt;()</code></strong></td>
+<td>تصفية + تحويل للعناصر من نوع <code>TResult</code> فقط</td>
+<td><strong>يتجاهل غير المطابق و <code>null</code> بأمان</strong></td>
+<td><code>IEnumerable&lt;TResult&gt;</code> (النوع الجديد!)</td>
+<td><strong>لا (<bdi dir="ltr">Method Syntax</bdi> فقط)</strong></td>
+</tr>
+<tr>
+<td><strong><code>Cast&lt;TResult&gt;()</code></strong></td>
+<td>تحويل إجباري لكل عناصر المجموعة إلى <code>TResult</code></td>
+<td><strong>يرمي <code>InvalidCastException</code>!</strong></td>
+<td><code>IEnumerable&lt;TResult&gt;</code></td>
+<td>جزئياً عبر نوع متغير <code>from int x in list</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> استخدم <strong><code>Where()</code></strong> للتصفية بالشروط؛ استخدم <strong><code>OfType&lt;T&gt;()</code></strong> عندما تتوقع وجود أنواع مختلطة وتريد انتقاء نوع معين بأمان؛ ولا تستخدم <strong><code>Cast&lt;T&gt;()</code></strong> إلا عندما تكون متأكداً 100% أن كل عنصر في المجموعة من النوع <code>T</code> (وتريد رمي <bdi dir="ltr">Exception</bdi> لو وُجد عنصر خاطئ)!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong>Predicate (<code>Func&lt;T, bool&gt;</code>):</strong> دالة تأخذ عنصراً وترجّع <code>true</code> (احتفظ به) أو <code>false</code> (استبعده).</li>
+<li><strong>Index Overload (<code>Where((item, index) =&gt; index % 2 == 0)</code>):</strong> نسخة إضافية من <code>Where</code> تمرر الترتيب الصفري للعنصر بجانب العنصر نفسه.</li>
+<li><strong><code>OfType&lt;T&gt;()</code>:</strong> مشغّل تصفية بالنوع يرجع فقط العناصر القابلة للتحويل إلى <code>T</code> (بما فيها الأنواع المشتقة) ويتجاهل الباقي.</li>
+<li><strong><code>Cast&lt;T&gt;()</code>:</strong> مشغّل تحويل صريح يفترض أن كل العناصر من النوع <code>T</code> ويرمي <code>InvalidCastException</code> عند الفشل.</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في تطبيق <bdi dir="ltr">ASP.NET Core</bdi> حديث يقرأ أحداثاً (<bdi dir="ltr">Domain Events)</bdi> من قائمة <code>List&lt;IDomainEvent&gt;</code> ويحتاج معالجة أحداث الدفع الكبرى فقط:</p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// استخلاص أحداث الطلبات المدفوعة فقط من قائمة أحداث مختلطة بأمان تام</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">paidEvents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">domainEvents</span>
+<span class="w">    </span><span class="p">.</span><span class="n">OfType</span><span class="o">&lt;</span><span class="n">OrderPaidEvent</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Amount</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">1000m</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToList</span><span class="p">();</span>
+</code></pre></div>
+<p>كود نظيف ومقروء في 4 أسطر بدون <code>if (e is OrderPaidEvent paid &amp;&amp; paid.Amount &gt;= 1000m)</code> يدوية متشابكة وبدون أي احتمال لرمي <code>InvalidCastException</code>!</p>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-whereitem-idx-idx-2-0-ef-core-iqueryable"><bdi dir="ltr">Mistake 1:</bdi> استخدام <code>Where((item, idx) =&gt; idx % 2 == 0)</code> على <code>EF Core IQueryable</code>!</h3>
+<p><strong><bdi dir="ltr">BAD (</bdi>ينفجر بـ <code>InvalidOperationException</code> وقت التشغيل لأن <bdi dir="ltr">SQL Server</bdi> لا يملك <bdi dir="ltr">Index Overload</bdi> مباشر لـ <code>WHERE</code>!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Employees</span><span class="p">.</span><span class="n">Where</span><span class="p">((</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">ToListAsync</span><span class="p">(</span><span class="n">ct</span><span class="p">);</span><span class="w"> </span><span class="c1">// Runtime Error!</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>استخدم <bdi dir="ltr">Index Overload</bdi> في الذاكرة فقط بعد التصفية والتحديد، أو استخدم <code>Skip</code>/<code>Take</code> في <bdi dir="ltr">EF Core</bdi>!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">page</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Employees</span><span class="p">.</span><span class="n">AsNoTracking</span><span class="p">().</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Id</span><span class="p">).</span><span class="n">Skip</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">Take</span><span class="p">(</span><span class="mi">20</span><span class="p">).</span><span class="n">ToListAsync</span><span class="p">(</span><span class="n">ct</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">evenInPage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">page</span><span class="p">.</span><span class="n">Where</span><span class="p">((</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span>
+</code></pre></div>
+<h3 id="mistake-2-mixedoftypedouble-int"><bdi dir="ltr">Mistake 2:</bdi> توقّع أن <code>mixed.OfType&lt;double&gt;()</code> يُرجع قيم الـ <code>int</code> أيضاً!</h3>
+<p><strong>BAD:</strong> <code>object[] arr = [10, 20.5]; arr.OfType&lt;double&gt;()</code> -&gt; يرجّع <strong><code>[20.5]</code> فقط</strong>! لأن <code>10</code> مخزّن كـ <strong>Boxed <code>int</code></strong>، و <code>is double</code> على <bdi dir="ltr">Boxed</bdi> <code>int</code> ترجع <strong><code>false</code></strong> في C#!<br/>
+<strong>GOOD:</strong> كن واعياً أن <code>OfType&lt;T&gt;()</code> يفحص النوع الفعلي (<code>is T</code>) ولا يقوم بتحويل رقمي (<code>Numeric Conversion</code>) بين <bdi dir="ltr">Boxed</bdi> <code>int</code> و <code>double</code>!</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>ضع <code>.Where()</code> في أبكر نقطة ممكنة في سلسلة <bdi dir="ltr">LINQ</bdi></strong> (قبل <code>OrderBy</code> و <code>Select</code> و <code>GroupBy</code>) لتقليل عدد العناصر المعالجة لاحقاً!</li>
+<li><strong>فضّل الشروط السريعة (<bdi dir="ltr">Short-Circuiting)</bdi> في اليسار:</strong> <code>Where(e =&gt; e.IsActive &amp;&amp; ExpensiveCheck(e))</code> حتى لا تُستدعى الدالة الثقيلة للعناصر غير النشطة.</li>
+<li><strong>استخدم <code>OfType&lt;T&gt;()</code></strong> بدلاً من <code>Where(x =&gt; x is T).Select(x =&gt; (T)x)</code> — أقصر وأنظف وأسرع!</li>
+<li><strong>لا تكتب <code>if (filtered != null)</code></strong> بعد <code>Where()</code> لأنها لا ترجّع <code>null</code> أبداً (ترجّع <bdi dir="ltr">Empty Sequence).</bdi></li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>فخ <bdi dir="ltr">Boxing</bdi> مع <code>OfType&lt;double&gt;()</code> (سؤال انترفيو خبيث!):</strong> في C# العادية <code>double d = 10;</code> تعمل بـ <bdi dir="ltr">Implicit Numeric Conversion</bdi>؛ لكن داخل <code>object[] arr = [10, 20.5];</code> الرقم <code>10</code> عبارة عن <strong>Boxed <code>System.Int32</code></strong>. دالة <code>OfType&lt;double&gt;()</code> تنفّذ <code>if (element is double)</code>، وفي الـ <bdi dir="ltr">CLR</bdi>، فحص <code>boxedInt is double</code> يعطي <strong><code>false</code></strong>! لذلك <code>arr.OfType&lt;double&gt;()</code> يُسقط الرقم <code>10</code>!</li>
+<li><strong>ترتيب الفلترة قبل الـ <bdi dir="ltr">Projection:</bdi></strong> في <bdi dir="ltr">LINQ to Objects</bdi>، <code>employees.Where(e =&gt; e.Salary &gt; 20000).Select(e =&gt; new Dto(e.Name))</code> ينشئ كائنات <code>Dto</code> على الـ <bdi dir="ltr">Heap</bdi> للعناصر المقبولة فقط؛ بينما عكس الترتيب (<code>Select</code> ثم <code>Where</code>) يخصص كائنات لكل الموظفين ثم يرمي 90% منها للـ <bdi dir="ltr">Garbage Collector</bdi>!</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-where-oftypet-linq"><bdi dir="ltr">Q1 (Junior):</bdi> إيه الفرق بين <code>Where()</code> و <code>OfType&lt;T&gt;()</code> في <bdi dir="ltr">LINQ</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+<strong><code>Where()</code></strong> يصفّي عناصر التسلسل بناءً على شرط منطقي (<code>Func&lt;T, bool&gt;</code>) ويحافظ على نفس نوع العناصر <code>IEnumerable&lt;TSource&gt;</code>. أما <strong><code>OfType&lt;T&gt;()</code></strong> فيصفّي العناصر بناءً على <strong>نوعها (<code>is T</code>)</strong> ويحوّل الناتج مباشرة إلى <code>IEnumerable&lt;T&gt;</code>، متجاهلاً الأنواع الأخرى وقيم <code>null</code> بأمان.
+- <strong>Follow-up:</strong> ماذا ترجّع <code>Where()</code> لو لم يطابق أي عنصر الشرط؟ (الإجابة: <strong>تسلسلاً فارغاً</strong> وليس <code>null</code>!).
+- <strong>Red Flag Answer:</strong> "<code>Where()</code> بترجع <code>null</code> لو مالقتش حاجة."</p>
+<h3 id="q2-mid-oftypeint-castint-object-mixed-1-hi-2"><bdi dir="ltr">Q2 (Mid):</bdi> إيه الفرق بين <code>OfType&lt;int&gt;()</code> و <code>Cast&lt;int&gt;()</code> على مصفوفة <code>object[] mixed = [1, "Hi", 2]</code>؟</h3>
+<p><strong>Model Answer:</strong>
+- <strong><code>mixed.OfType&lt;int&gt;()</code></strong> يرجّع <code>[1, 2]</code> بأمان ويتجاهل <code>"Hi"</code>.
+- <strong><code>mixed.Cast&lt;int&gt;()</code></strong> ينجح في <code>1</code> ثم يرمي <strong><code>InvalidCastException</code></strong> عند <code>"Hi"</code> لأنه يفترض أن كل العناصر من نوع <code>int</code>!
+- <strong>Follow-up:</strong> هل يعمل <code>Where((item, index) =&gt; index % 2 == 0)</code> مع <bdi dir="ltr">EF Core</bdi> <code>IQueryable</code>؟ (الإجابة: لا! <bdi dir="ltr">Index Overload</bdi> خاص بـ <bdi dir="ltr">LINQ to Objects</bdi> في الذاكرة فقط ولا يُترجم إلى <bdi dir="ltr">SQL).
+-</bdi> <strong>Red Flag Answer:</strong> "<code>Cast&lt;int&gt;()</code> بتحول <code>"Hi"</code> لـ <code>0</code> أوتوماتيك."</p>
+<h3 id="q3-senior-new-object-10-205-30l-oftypedoubletolist-where-select-orderby"><bdi dir="ltr">Q3 (Senior):</bdi> ما ناتج <code>new object[] { 10, 20.5, 30L }.OfType&lt;double&gt;().ToList()</code> ولماذا؟ وماذا تنصح بخصوص ترتيب <code>Where</code> و <code>Select</code> و <code>OrderBy</code>؟</h3>
+<p><strong>Model Answer:</strong>
+الناتج هو <strong><code>[20.5]</code> فقط!</strong> لأن <code>10</code> هو <bdi dir="ltr">Boxed</bdi> <code>Int32</code> و <code>30L</code> هو <bdi dir="ltr">Boxed</bdi> <code>Int64</code>، و <code>OfType&lt;double&gt;()</code> يعتمد على <code>element is double</code> الذي لا يجري تحويلات رقمية على الأنواع المعبأة (<bdi dir="ltr">Boxed Value Types).</bdi> أما بخصوص الترتيب: نضع <strong><code>Where</code> أولاً</strong> دائماً لتقليل حجم البيانات قبل <strong><code>OrderBy</code></strong> (الذي يعمل <code>O(N)</code> <bdi dir="ltr">Buffering</bdi> و <code>O(N log N)</code> <bdi dir="ltr">Sort)</bdi> وقبل <strong><code>Select</code></strong> (لتجنب تخصيص كائنات <bdi dir="ltr">DTO</bdi> على الـ <bdi dir="ltr">Heap</bdi> ثم رميها!).
+- <strong>Follow-up:</strong> كيف تستخلص قيم <code>string</code> غير الفارغة من <code>List&lt;string?&gt;</code> بنوع <code>IEnumerable&lt;string&gt;</code> نظيف بدون تحذيرات <bdi dir="ltr">Nullable</bdi>؟ (الإجابة: <code>list.OfType&lt;string&gt;()</code>!).
+- <strong>Red Flag Answer:</strong> "الناتج <code>[10.0, 20.5, 30.0]</code> لأن <code>int</code> و <code>long</code> بيتحولوا ضمنياً لـ <code>double</code>."</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المشغّل / القاعدة</th>
+<th>الصيغة / السلوك</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Where</code> الأساسي</strong></td>
+<td><code>list.Where(x =&gt; x.IsActive &amp;&amp; x.Price &gt; 100)</code> (Deferred Streaming)</td>
+</tr>
+<tr>
+<td><strong><code>Where</code> مع الـ <bdi dir="ltr">Index</bdi></strong></td>
+<td><code>list.Where((item, idx) =&gt; idx % 2 == 0)</code> (<bdi dir="ltr">Method Syntax</bdi> و <bdi dir="ltr">In-Memory</bdi> فقط!)</td>
+</tr>
+<tr>
+<td><strong><code>OfType&lt;T&gt;()</code></strong></td>
+<td><code>mixed.OfType&lt;string&gt;()</code> (آمن؛ يتجاهل الأنواع الأخرى و <code>null</code>)</td>
+</tr>
+<tr>
+<td><strong><code>Cast&lt;T&gt;()</code></strong></td>
+<td>يرمي <code>InvalidCastException</code> عند أول عنصر غير مطابق</td>
+</tr>
+<tr>
+<td><strong>ترتيب الأداء الذهبي</strong></td>
+<td><strong><code>Where()</code> أولاً</strong> -&gt; ثم <code>OrderBy()</code> -&gt; ثم <code>Select()</code> -&gt; ثم <code>ToList()</code></td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

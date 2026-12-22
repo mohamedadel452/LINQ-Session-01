@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 01: `var`, `dynamic`, and `object` in C# (الأنواع الضمنية والأنواع وقت التشغيل)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+/* Pygments light-friendly tokens */
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-var-dynamic-and-object.html">Unit 01</a><a href="02-anonymous-types.html">Unit 02</a><a href="03-linq-foundations-syntax-and-delegates.html">Unit 03</a><a href="04-deferred-vs-immediate-execution.html">Unit 04</a><a href="05-filtering-where-and-oftype.html">Unit 05</a><a href="06-projection-select-and-selectmany.html">Unit 06</a><a href="07-ordering-orderby-thenby-and-reverse.html">Unit 07</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-01-var-dynamic-and-object-in-c">Unit 01: <code>var</code>, <code>dynamic</code>, and <code>object</code> <bdi dir="ltr">in C# (</bdi>الأنواع الضمنية والأنواع وقت التشغيل)</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Slides 01–15 (Title, Agenda, Section 01, <code>var</code>, Rules, Why <code>var</code>, <code>dynamic</code>, Problems, <code>var vs dynamic</code>, &amp; Quick Checks 10–15)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 8/9/10</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تبدأ جلسة <strong>LINQ — Session 01</strong> بـ <strong>Slides 01–03</strong> (مقدمة الجلسة وخريطة الـ 7 أقسام + التمارين)، ثم تشرح <strong>Slides 04–15</strong> حجر الأساس الأول قبل الدخول إلى <bdi dir="ltr">LINQ</bdi> وهو الفرق بين <strong><code>var</code></strong> و <strong><code>dynamic</code></strong> (ومعهما <strong><code>object</code></strong> في التمارين):</p>
+<ul>
+<li><strong>Slide 04 (<code>var Keyword in C#</code>):</strong> الكلمة المفتاحية <code>var</code> تجعل <strong>الـ <bdi dir="ltr">Compiler</bdi> يستنتج نوع المتغير وقت الـ <bdi dir="ltr">Compile (</bdi><code>Compile-Time Type Inference</code>)</strong> من القيمة الموجودة على يمين علامة <code>=</code>، وبمجرد تحديد النوع يصبح ثابتاً تماماً ولا يتغير أبداً! كتابة <code>var list1 = new List&lt;int&gt;();</code> مطابقة 100% في الـ <bdi dir="ltr">IL</bdi> لكتابة <code>List&lt;int&gt; list2 = new List&lt;int&gt;();</code> بدون أي فرق في الأداء!</li>
+<li><strong>Slide 05 (<code>var Rules and Restrictions</code>):</strong> القواعد الأربع الصارمة لـ <code>var</code>:</li>
+<li><strong>يجب تهيئة المتغير لحظة التعريف</strong> (<code>var x;</code> -&gt; Compile Error!).</li>
+<li><strong>لا يمكن تهيئته بـ <code>null</code> مباشرة</strong> (<code>var s = null;</code> -&gt; <bdi dir="ltr">Compile Error</bdi> لأن الـ <bdi dir="ltr">Compiler</bdi> لا يعرف نوع الـ <code>null</code>، لكن <code>var s = (string?)null;</code> تعمل!).</li>
+<li><strong>لا يتغير نوعه أبداً بعد التحديد</strong> (<code>var x = 10; x = "Ahmed";</code> -&gt; Compile Error!).</li>
+<li><strong>يُستخدم للمتغيرات المحلية فقط (<code>Local Variables</code>)</strong> — ممنوع استخدامه كـ <bdi dir="ltr">Class Field</bdi> أو <bdi dir="ltr">Method Parameter</bdi> أو <bdi dir="ltr">Return Type</bdi>!</li>
+<li><strong>Slide 06 (<code>Why Use var?</code>):</strong> فوائد <code>var</code>: كود أنظف بدون تكرار (<code>var data = new Dictionary&lt;string, List&lt;int&gt;&gt;();</code>)، سهولة الـ <bdi dir="ltr">Refactoring</bdi>، و <strong>إلزامي 100% مع الـ <bdi dir="ltr">Anonymous Types</bdi> في <bdi dir="ltr">LINQ</bdi></strong>! مع التحذير الذهبي: <strong>لا تفرط في استخدامه</strong> عندما لا يكون النوع واضحاً من الطرف الأيمن (<code>var result = GetData();</code> غامضة؛ <code>List&lt;User&gt; result = GetData();</code> أوضح!).</li>
+<li><strong>Slide 07 &amp; Slide 08 (<code>dynamic Keyword</code> &amp; <code>Problems with dynamic</code>):</strong></li>
+<li><code>dynamic</code> تخبر الـ <bdi dir="ltr">Compiler:</bdi> <strong>"لا تتحقق من النوع الآن، اتركه لوقت التشغيل (<code>Runtime</code>)"</strong> عبر الـ <strong>DLR (Dynamic Language Runtime)</strong>.</li>
+<li>يمكن لنفس المتغير أن يحمل <code>10</code> (<code>System.Int32</code>) ثم <code>"Ahmed"</code> (<code>System.String</code>) ثم <code>true</code> ثم <code>new List&lt;int&gt;()</code>.</li>
+<li><strong>المشاكل الكارثية لـ <code>dynamic</code>:</strong> لا يوجد <bdi dir="ltr">IntelliSense</bdi>، لا يوجد <bdi dir="ltr">Compile-Time Type Safety (</bdi><code>dynamic y = 5; y.NonExistentMethod();</code> <strong>يعمل <bdi dir="ltr">Compile</bdi> بنجاح ثم ينفجر في الإنتاج بـ <code>RuntimeBinderException</code>!</strong>)، وأداء أبطأ بسبب الـ <bdi dir="ltr">Runtime Type Resolution</bdi> في كل استدعاء!</li>
+<li><strong>Slide 09 (<code>var vs dynamic</code>) &amp; Slides 10–15 (<code>Quick Checks</code>):</strong> مقارنة الجدول بين <code>var</code> (<bdi dir="ltr">Compile-time</bdi>, <bdi dir="ltr">Full Type Safety</bdi>, <bdi dir="ltr">Direct Member Access)</bdi> و <code>dynamic</code> (<bdi dir="ltr">Runtime</bdi>, <bdi dir="ltr">No Safety</bdi>, <bdi dir="ltr">Unsafe Direct Access)</bdi>، تليها 6 شرائح <bdi dir="ltr">Quick Check</bdi> للتدريب على اكتشاف أخطاء الـ <bdi dir="ltr">Compile</bdi> مقابل الـ <bdi dir="ltr">Runtime.</bdi></li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Corrections</bdi> &amp; <bdi dir="ltr">Important Gaps (</bdi>تصحيحات وإضافات مهمة):</strong>
+1. <strong>غياب <code>object</code> من جدول المقارنة في <bdi dir="ltr">Slide 09:</bdi></strong> رغم أن <bdi dir="ltr">Exercise #3</bdi> في <bdi dir="ltr">Slide 75</bdi> يختبر الفرق بين <code>object</code> و <code>dynamic</code> (<code>object x = "Hello"; int len = x.Length;</code> -&gt; <strong>Compile Error</strong> لأن <code>object</code> لا يرى إلا دوال <code>System.Object</code> الأربعة ويحتاج <bdi dir="ltr">Casting</bdi>، بينما <code>dynamic</code> يتجاوز فحص الـ <bdi dir="ltr">Compiler</bdi>!). أضفنا في <bdi dir="ltr">Section 5</bdi> جدول المقارنة الثلاثي الكامل (<code>var</code> vs <code>dynamic</code> vs <code>object</code>).
+2. <strong>الـ <bdi dir="ltr">Target-Typed</bdi> <code>new()</code> (C# 9+):</strong> لاحظ أن في C# الحديثة يوجد بديل أنيق لـ <code>var</code> عند تعريف الأنواع المعقدة: <code>Dictionary&lt;string, List&lt;int&gt;&gt; data = new();</code> (النوع واضح على اليسار ولا يتكرر على اليمين، ويعمل حتى مع <bdi dir="ltr">Class Fields</bdi>!).</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<p>تخيل إن عندك <strong>3 صناديق</strong> في مخزن:
+- <strong>صندوق <code>var</code> (صندوق ذكي يتقفل على أول نوع يتحط فيه):</strong> حطيت فيه تفاح (<code>int</code>) -&gt; الصندوق يطبع على نفسه ختم <strong>"تفاح فقط"</strong> قبل ما المخزن يفتح (<code>Compile-Time</code>). لو حاولت تحط فيه برتقال (<code>string</code>)، حارس البوابة (<code>Compiler</code>) يوقفك فوراً!
+- <strong>صندوق <code>object</code> (صندوق عام مقفول بقفل):</strong> تقدر تحط فيه أي حاجة (تفاح، موبايل، كتاب)، لكن لما تيجي تفتحه وتستخدم اللي جواه، الحارس يقولك: <strong>"أنا شايفه مجرد <code>object</code> بس؛ اعمله <code>Cast</code> لنوعه الأول (<code>(string)x</code>) عشان أسمحلك تنادي <code>.Length</code>!"</strong>.
+- <strong>صندوق <code>dynamic</code> (صندوق بدون حارس بوابة!):</strong> الحارس يغمض عينه ويقولك "ادخل واعمل اللي إنت عايزه!". لو ناديت <code>x.Length</code> وكان جواه نص (<code>"Ahmed"</code>) هينجح؛ لو كان جواه رقم (<code>10</code>)، <strong>المخزن كله هينفجر في وشك أثناء الشغل (<code>RuntimeBinderException</code>)</strong>!</p>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-what-the-compiler-actually-generates-il-dlr-internals">3.1 What the Compiler Actually Generates (IL &amp; DLR Internals)</h3>
+<ol>
+<li><strong>مع <code>var</code>:</strong> الكلمة <code>var</code> <strong>لا وجود لها إطلاقاً في الـ <bdi dir="ltr">Compiled IL</bdi>!</strong> مترجم <bdi dir="ltr">Roslyn</bdi> يستبدل <code>var x = 10;</code> بـ <code>int32 x = 10;</code> حرفياً أثناء الـ <bdi dir="ltr">Compilation</bdi> — إذن <strong>صفر تكلفة أداء</strong>!</li>
+<li><strong>مع <code>dynamic</code>:</strong> الـ <bdi dir="ltr">Compiler</bdi> يترجم <code>dynamic</code> داخلياً إلى <code>System.Object</code> مضافاً إليه <bdi dir="ltr">Attribute</bdi> <strong><code>[Dynamic]</code></strong>، ويولّد كوداً يستخدم <strong><code>CallSite&lt;T&gt;</code></strong> و <strong><code>Microsoft.CSharp.RuntimeBinder</code></strong> (الـ <strong>DLR</strong>) لتحليل واستدعاء الميثود ديناميكياً وقت التشغيل (وهو ما يسبب <strong>Boxing</strong> للـ <bdi dir="ltr">Value Types</bdi> مثل <code>int</code> وبطئاً ملحوظاً في الحلقات!).</li>
+</ol>
+<h3 id="32-complete-runnable-c-example-verified-on-net-100">3.2 Complete Runnable C# Example (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// 1) var: Strong static typing at compile time (Zero runtime overhead)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w">                 </span><span class="c1">// System.Int32 (fixed forever)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="p">;</span><span class="w">             </span><span class="c1">// System.String (fixed forever)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">95</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">};</span>
+
+<span class="c1">// 2) object: Static type is System.Object -&gt; requires explicit cast or pattern matching!</span>
+<span class="kt">object</span><span class="w"> </span><span class="n">boxed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Hello"</span><span class="p">;</span>
+<span class="c1">// int badLen = boxed.Length;   // Compile Error CS1061!</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">boxed</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w">       </span><span class="c1">// Pattern Matching (Safe &amp; Modern C#)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"object length via pattern matching: {text.Length}"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// 3) dynamic: Runtime resolution via DLR (Dangerous without try/catch!)</span>
+<span class="kt">dynamic</span><span class="w"> </span><span class="n">dyn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="p">;</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"dynamic as string: {dyn.Length}"</span><span class="p">);</span><span class="w"> </span><span class="c1">// Works -&gt; 5</span>
+
+<span class="n">dyn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w"> </span><span class="c1">// Type changes at runtime!</span>
+<span class="k">try</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">dyn</span><span class="p">.</span><span class="n">Length</span><span class="p">);</span><span class="w"> </span><span class="c1">// Compiles! Crashes at runtime!</span>
+<span class="p">}</span>
+<span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Microsoft</span><span class="p">.</span><span class="n">CSharp</span><span class="p">.</span><span class="n">RuntimeBinder</span><span class="p">.</span><span class="n">RuntimeBinderException</span><span class="w"> </span><span class="n">ex</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Caught RuntimeBinderException: {ex.Message}"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>متى يكون <code>dynamic</code> مفيداً فعلياً في مشاريع .<bdi dir="ltr">NET</bdi> الحقيقية؟</strong>
+   رغم خطورته، صممته مايكروسوفت لحالات نادرة محددة جداً:</li>
+<li><strong>COM Interop</strong> (مثل التحكم في <bdi dir="ltr">Microsoft Excel / Word APIs</bdi> القديمة).</li>
+<li>التعامل مع لغات ديناميكية فوق الـ <bdi dir="ltr">DLR (</bdi>مثل <bdi dir="ltr">IronPython)</bdi> أو نتائج <code>Dapper</code> السريعة غير المهيكلة (<code>IEnumerable&lt;dynamic&gt;</code> — ومع ذلك نفضّل دائماً <bdi dir="ltr">Strongly-Typed DTOs</bdi> في الإنتاج!).</li>
+<li>في <bdi dir="ltr">JSON</bdi> الحديث، <strong>لا تستخدم <code>dynamic</code></strong>؛ استخدم <code>System.Text.Json</code> مع <bdi dir="ltr">Strongly-Typed</bdi> <code>record</code> أو <code>JsonNode</code> / <code>JsonDocument</code>!</li>
+<li><strong>متى يتعارض <code>var</code> مع الـ <bdi dir="ltr">Implicit Numeric Conversions</bdi>؟</strong></li>
+<li><code>var price = 12.5;</code> يستنتجها الـ <bdi dir="ltr">Compiler</bdi> كـ <strong><code>double</code></strong> وليس <code>decimal</code>! في الأنظمة المالية (أسعار/مرتبات) يجب كتابة اللاحقة <strong><code>m</code></strong>: <code>var price = 12.5m;</code> وإلا ستقع في أخطاء التقريب العشري!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-var-vs-dynamic-vs-object-complete-interview-table">5.1 <code>var</code> vs <code>dynamic</code> vs <code>object</code> (Complete Interview Table)</h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th><code>var</code></th>
+<th><code>dynamic</code></th>
+<th><code>object</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>تحديد النوع</strong></td>
+<td><strong>Compile-Time</strong> (ثابت للأبد)</td>
+<td><strong>Runtime</strong> (يتغير بحرية عبر <bdi dir="ltr">DLR)</bdi></td>
+<td><strong>Compile-Time</strong> (<code>System.Object</code>)</td>
+</tr>
+<tr>
+<td><strong>Type Safety &amp; IntelliSense</strong></td>
+<td><strong>كامل 100%</strong></td>
+<td><strong>لا يوجد</strong> (<code>RuntimeBinderException</code>)</td>
+<td>كامل لـ <code>Object</code> فقط (يحتاج <bdi dir="ltr">Cast)</bdi></td>
+</tr>
+<tr>
+<td><strong>الأداء والـ <bdi dir="ltr">Boxing</bdi></strong></td>
+<td><strong>الأسرع (صفر <bdi dir="ltr">Overhead)</bdi></strong></td>
+<td><strong>الأبطأ</strong> (DLR CallSite + Boxing)</td>
+<td>متوسط (<bdi dir="ltr">Boxing</bdi> للـ <bdi dir="ltr">Value Types)</bdi></td>
+</tr>
+<tr>
+<td><strong>استخدامه كـ <bdi dir="ltr">Field / Parameter</bdi></strong></td>
+<td><strong>ممنوع</strong> (<bdi dir="ltr">Local Variables</bdi> فقط)</td>
+<td><strong>مسموح</strong></td>
+<td><strong>مسموح</strong></td>
+</tr>
+<tr>
+<td><strong>التهيئة بـ <code>null</code></strong></td>
+<td><strong>ممنوع</strong> مباشرة</td>
+<td><strong>مسموح</strong></td>
+<td><strong>مسموح</strong></td>
+</tr>
+<tr>
+<td><strong>الاستخدام المثالي</strong></td>
+<td><bdi dir="ltr">Anonymous Types</bdi>، <bdi dir="ltr">LINQ</bdi>، وتقليل التكرار</td>
+<td><bdi dir="ltr">COM Interop</bdi> فقط (تجنبه في الإنتاج!)</td>
+<td>حالات نادرة جداً (فضّل <strong>Generics <code>&lt;T&gt;</code></strong>!)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> استخدم <strong><code>var</code></strong> عندما يكون النوع واضحاً من الطرف الأيمن أو مع <bdi dir="ltr">Anonymous Types</bdi> في <bdi dir="ltr">LINQ</bdi>؛ استخدم <strong>النوع الصريح</strong> عندما يكون الطرف الأيمن استدعاء دالة غامضة (<code>List&lt;User&gt; users = GetUsers();</code>)؛ وتجنّب <strong><code>dynamic</code></strong> تماماً في كود الـ <bdi dir="ltr">Backend</bdi> الإنتاجي!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong>Implicitly Typed Local Variable (<code>var</code>):</strong> متغير محلي يستنتج الـ <bdi dir="ltr">Compiler</bdi> نوعه الحقيقي الثابت وقت الترجمة من قيمة التهيئة.</li>
+<li><strong><code>dynamic</code>:</strong> نوع خاص يتجاوز فحص الأنواع وقت الـ <bdi dir="ltr">Compile</bdi> ويؤجله لوقت التشغيل عبر الـ <bdi dir="ltr">DLR.</bdi></li>
+<li><strong>DLR (Dynamic Language Runtime):</strong> طبقة فوق الـ <bdi dir="ltr">CLR</bdi> تتولى تحليل واستدعاء الأعضاء للأنواع الديناميكية وتخزين <bdi dir="ltr">CallSites.</bdi></li>
+<li><strong><code>RuntimeBinderException</code>:</strong> استثناء يُرمى وقت التشغيل عند محاولة استدعاء خاصية أو دالة غير موجودة على متغير <code>dynamic</code>.</li>
+<li><strong>Boxing / Unboxing:</strong> تحويل <bdi dir="ltr">Value Type (</bdi>مثل <code>int</code>) إلى <bdi dir="ltr">Reference Type (</bdi><code>object</code> أو <code>dynamic</code>) على الـ <bdi dir="ltr">Heap</bdi> مما يستهلك ذاكرة و <bdi dir="ltr">CPU.</bdi></li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في كود <bdi dir="ltr">ASP.NET Core / LINQ</bdi> احترافي:
+- نستخدم <code>var</code> مع الـ <bdi dir="ltr">Constructors</bdi> الواضحة (<code>var sb = new StringBuilder();</code>) ومع استعلامات <bdi dir="ltr">LINQ</bdi> التي ترجّع <bdi dir="ltr">Anonymous Types (</bdi><code>var summary = orders.Select(o =&gt; new { o.Id, o.Total });</code>).
+- نكتب النوع الصريح عند استدعاء <bdi dir="ltr">Methods</bdi> غير واضحة (<code>OrderDto? order = await _repo.GetByIdAsync(id, ct);</code>) ليقرأ الزميل في <bdi dir="ltr">GitHub PR</bdi> نوع المتغير فوراً دون <bdi dir="ltr">Hover</bdi>!</p>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-var-m-double-vs-decimal"><bdi dir="ltr">Mistake 1:</bdi> استخدام <code>var</code> مع رقم عشري مالي بدون اللاحقة <code>m</code> (<code>double</code> vs <code>decimal</code>)</h3>
+<p><strong>BAD (<code>12.5</code> تصبح <code>double</code> وتسبب أخطاء تقريب في الفواتير!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">12.5</span><span class="p">;</span><span class="w"> </span><span class="c1">// double!</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>أضف <code>m</code> ليكون <code>decimal</code> دقيقاً 100%!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">12.5m</span><span class="p">;</span><span class="w"> </span><span class="c1">// decimal!</span>
+</code></pre></div>
+<h3 id="mistake-2-dynamic-json-sql"><bdi dir="ltr">Mistake 2:</bdi> استخدام <code>dynamic</code> لقراءة <bdi dir="ltr">JSON</bdi> أو نتائج <bdi dir="ltr">SQL</bdi> في الإنتاج</h3>
+<p><strong>BAD:</strong> أي تغيير في اسم حقل <bdi dir="ltr">JSON</bdi> يمر من الـ <bdi dir="ltr">Build</bdi> بنجاح ثم يضرب <strong><code>RuntimeBinderException</code></strong> عند العميل في الإنتاج!<br/>
+<strong>GOOD:</strong> استخدم <bdi dir="ltr">Strongly-Typed</bdi> <code>record</code> <bdi dir="ltr">DTOs</bdi> مع <code>System.Text.Json</code> أو <code>Dapper.QueryAsync&lt;OrderDto&gt;()</code>!</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>استخدم <code>var</code></strong> عندما يكون النوع ظاهراً بوضوح على اليمين (<code>new List&lt;int&gt;()</code>, <code>new { Id = 1 }</code>) أو في حلقات <code>foreach</code> الواضحة.</li>
+<li><strong>استخدم النوع الصريح</strong> عندما يكون الطرف الأيمن استدعاء دالة (<code>GetData()</code>) للحفاظ على وضوح الكود في <bdi dir="ltr">Code Reviews.</bdi></li>
+<li><strong>استبدل <code>object</code> بـ <bdi dir="ltr">Generics</bdi> <code>&lt;T&gt;</code></strong> لتجنب الـ <bdi dir="ltr">Boxing</bdi> والحفاظ على <bdi dir="ltr">Type Safety.</bdi></li>
+<li><strong>تجنّب <code>dynamic</code></strong> في تطبيقات الـ <bdi dir="ltr">Backend</bdi> إلا في حالات <bdi dir="ltr">COM Interop</bdi> الإجبارية.</li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>لماذا أضافت <bdi dir="ltr">Microsoft</bdi> كلمة <code>var</code> في C# 3.0 تحديداً؟</strong>
+  لم تُضف <code>var</code> لمجرد الكسل في الكتابة! السبب الهندسي الحقيقي هو <strong>دعم <bdi dir="ltr">LINQ</bdi> و <bdi dir="ltr">Anonymous Types</bdi></strong> (الوحدة 02): عندما تكتب <code>select new { e.Name, e.Salary }</code>، الـ <bdi dir="ltr">Compiler</bdi> يولّد كلاساً باسم سري عشوائي مثل <code>&lt;&gt;f__AnonymousType0&lt;string, decimal&gt;</code> يستحيل عليك كتابته بيدك — فبدون <code>var</code> لم يكن ممكناً تخزين نتيجة الـ <bdi dir="ltr">Anonymous Type</bdi> في متغير محلي!</li>
+<li><strong>فخ <code>var x = a + b;</code> عندما يكون <code>a</code> و <code>b</code> من نوع <code>dynamic</code> (Exercise #2):</strong> أي عملية حسابية أو جمع طرفها <code>dynamic</code> يرجع نوعها <strong><code>dynamic</code></strong> أيضاً (حتى لو استقبلتها بـ <code>var result = a + b;</code> فـ <code>result</code> يصبح نوعه <code>dynamic</code>!).</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-var-dynamic-c"><bdi dir="ltr">Q1 (Junior):</bdi> إيه الفرق بين <code>var</code> و <code>dynamic</code> في C#؟</h3>
+<p><strong>Model Answer:</strong>
+<strong><code>var</code></strong> هو <bdi dir="ltr">Strongly-Typed</bdi> يتم تحديد نوعه <strong>وقت الـ <bdi dir="ltr">Compile</bdi></strong> ولا يتغير أبداً، ويدعم <bdi dir="ltr">IntelliSense</bdi> بالكامل بدون أي تكلفة أداء، ويُستخدم للمتغيرات المحلية فقط. أما <strong><code>dynamic</code></strong> فيؤجل فحص النوع إلى <strong>وقت التشغيل (<code>Runtime</code>)</strong> عبر الـ <bdi dir="ltr">DLR</bdi>، ويمكن لنوعه أن يتغير بحرية، لكنه يفقد <bdi dir="ltr">Compile-Time Safety (</bdi>يرمي <code>RuntimeBinderException</code>) وأبطأ في الأداء.
+- <strong>Follow-up:</strong> هل هناك أي فرق في الأداء بين <code>var x = 10;</code> و <code>int x = 10;</code>؟ (الإجابة: <strong>صفر فرق!</strong> يولدان نفس الـ <bdi dir="ltr">IL Code</bdi> بالضبط).
+- <strong>Red Flag Answer:</strong> "<code>var</code> زي <bdi dir="ltr">JavaScript</bdi> بيسمحلك تغير نوع المتغير في أي وقت."</p>
+<h3 id="q2-mid-object-x-hello-dynamic-y-hello-length"><bdi dir="ltr">Q2 (Mid):</bdi> إيه الفرق بين <code>object x = "Hello";</code> و <code>dynamic y = "Hello";</code> عند استدعاء <code>.Length</code>؟</h3>
+<p><strong>Model Answer:</strong>
+مع <strong><code>object x</code></strong>، فحص الـ <bdi dir="ltr">Compiler</bdi> يرى المتغير كـ <code>System.Object</code> فقط، فلا يسمح باستدعاء <code>x.Length</code> ويعطي <strong>Compile Error</strong> حتى تقوم بعمل <bdi dir="ltr">Casting</bdi> صريح أو <bdi dir="ltr">Pattern Matching (</bdi><code>if (x is string s)</code>). أما <strong><code>dynamic y</code></strong> فيتجاوز فحص الـ <bdi dir="ltr">Compiler</bdi> ويحاول استدعاء <code>.Length</code> وقت التشغيل عبر الـ <bdi dir="ltr">DLR (</bdi>فينجح لأن القيمة الفعلية <code>string</code> ويرجع <code>5</code>، لكنه لو كان <code>int</code> سينهار بـ <code>RuntimeBinderException</code>).
+- <strong>Follow-up:</strong> لماذا لا نسمح باستخدام <code>var</code> كـ <bdi dir="ltr">Method Parameter</bdi> أو <bdi dir="ltr">Class Field</bdi>؟ (الإجابة: لأن الـ <bdi dir="ltr">Public Contract</bdi> للكلاس/الدالة يجب أن يكون صريحاً ومحدداً وقت الـ <bdi dir="ltr">Compile</bdi> دون الاعتماد على قيمة تهيئة محلية).
+- <strong>Red Flag Answer:</strong> "الاثنين بيشتغلوا في الـ <bdi dir="ltr">Runtime</bdi> بدون مشاكل."</p>
+<h3 id="q3-senior-dynamic-loop-100000-net"><bdi dir="ltr">Q3 (Senior):</bdi> ما هي التكلفة الخفية لـ <code>dynamic</code> داخل <bdi dir="ltr">Loop</bdi> تعالج 100,000 عنصر، وما البديل الهندسي الصحيح في .<bdi dir="ltr">NET</bdi> الحديث؟</h3>
+<p><strong>Model Answer:</strong>
+كل استدعاء على <code>dynamic</code> يمر عبر <strong>DLR <code>CallSite</code></strong> وتخزين/مطابقة للـ <bdi dir="ltr">Runtime Binder</bdi>، كما يسبب <strong>Boxing</strong> لكل <bdi dir="ltr">Value Type (</bdi><code>int</code>, <code>decimal</code>, <code>struct</code>) على الـ <bdi dir="ltr">Heap</bdi> مما يضاعف ضغط الـ <strong>Garbage Collector (GC)</strong> ويبطّئ التنفيذ بـ 10<bdi dir="ltr">x</bdi>–50<bdi dir="ltr">x</bdi>! البديل الصحيح في .<bdi dir="ltr">NET</bdi> الحديث هو <strong>Generics (<code>&lt;T&gt;</code> مع <bdi dir="ltr">Constraints)</bdi></strong> أو <strong>Strongly-Typed <code>record</code> DTOs</strong> أو <code>System.Text.Json.Nodes.JsonNode</code> عند التعامل مع <bdi dir="ltr">JSON</bdi> متغير البنية.
+- <strong>Follow-up:</strong> لماذا أُنشئت <code>var</code> أصلاً في C# 3.0؟ (الإجابة: لتمكين تخزين <strong>Anonymous Types</strong> الناتجة عن استعلامات <bdi dir="ltr">LINQ</bdi>!).
+- <strong>Red Flag Answer:</strong> "<code>dynamic</code> سريع زي <code>var</code> بعد أول استدعاء ومفيش مشكلة نستخدمه في الـ <bdi dir="ltr">Loops.</bdi>"</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>القاعدة السريعة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>var</code></strong></td>
+<td><bdi dir="ltr">Compile-Time</bdi> · <bdi dir="ltr">Strongly-Typed</bdi> · <bdi dir="ltr">Local Variables</bdi> فقط · يجب تهيئته بغير <code>null</code> · صفر <bdi dir="ltr">Overhead</bdi></td>
+</tr>
+<tr>
+<td><strong><code>dynamic</code></strong></td>
+<td><bdi dir="ltr">Runtime (DLR)</bdi> · لا <bdi dir="ltr">Compile Safety (</bdi><code>RuntimeBinderException</code>) · أبطأ · تجنبه في الإنتاج</td>
+</tr>
+<tr>
+<td><strong><code>object</code></strong></td>
+<td>Compile-Time <code>System.Object</code> · يحتاج <bdi dir="ltr">Cast</bdi> أو <bdi dir="ltr">Pattern Matching</bdi> · يسبب <bdi dir="ltr">Boxing</bdi></td>
+</tr>
+<tr>
+<td><strong>الأرقام المالية مع <code>var</code></strong></td>
+<td>اكتب <code>var price = 12.5m;</code> (<code>decimal</code>) وليس <code>12.5</code> (<code>double</code>)!</td>
+</tr>
+<tr>
+<td><strong>قاعدة الوضوح</strong></td>
+<td>استخدم <code>var</code> مع <code>new</code> و <bdi dir="ltr">LINQ</bdi>؛ واستخدم النوع الصريح مع <code>GetData()</code></td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

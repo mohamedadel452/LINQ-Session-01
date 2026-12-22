@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 02: Anonymous Types in C# (الأنواع المجهولة الاسم وعلاقتها بـ LINQ)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+/* Pygments light-friendly tokens */
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-var-dynamic-and-object.html">Unit 01</a><a href="02-anonymous-types.html">Unit 02</a><a href="03-linq-foundations-syntax-and-delegates.html">Unit 03</a><a href="04-deferred-vs-immediate-execution.html">Unit 04</a><a href="05-filtering-where-and-oftype.html">Unit 05</a><a href="06-projection-select-and-selectmany.html">Unit 06</a><a href="07-ordering-orderby-thenby-and-reverse.html">Unit 07</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-02-anonymous-types-in-c-linq"><bdi dir="ltr">Unit 02: Anonymous Types in C# (</bdi>الأنواع المجهولة الاسم وعلاقتها بـ <bdi dir="ltr">LINQ)</bdi></h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Slides 16–20 (Section 02, What is an Anonymous Type, Anonymous Type Rules, &amp; Quick Checks 19–20)<br/>
+<strong>Target Stack:</strong> C# 10/12/13/14 · .NET 8/9/10</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Slides 16–20</strong> القسم الثاني (<strong>SECTION 02 — Anonymous Type: A Type Without Name</strong>):</p>
+<ul>
+<li><strong>Slide 17 (<code>What is an Anonymous Type</code>):</strong></li>
+<li>الـ <strong>Anonymous Type</strong> هو كلاس مؤقت بدون اسم صريح يولّده الـ <strong><bdi dir="ltr">Compiler</bdi> تلقائياً</strong> وقت الـ <bdi dir="ltr">Compile</bdi> لتغليف مجموعة من الخصائص (<bdi dir="ltr">Read-Only Properties)</bdi> في كائن واحد بسرعة بدون إنشاء كلاس جديد:
+    <code>var emp = new { Id = 1, Name = "Ahmed", Salary = 15000m };</code></li>
+<li><strong>استخدامه الأساسي:</strong> داخل استعلامات <strong>LINQ (<code>Select</code>)</strong> عندما تريد إرجاع عمودين أو ثلاثة فقط من كيان ضخم بدون تعريف <bdi dir="ltr">DTO</bdi> لكل استعلام مؤقت!</li>
+<li><strong>Slide 18 (<code>Anonymous Type Rules</code>):</strong></li>
+<li><strong>يجب استخدام <code>var</code></strong> لتخزينه (لأن اسمه الحقيقي مولّد من الـ <bdi dir="ltr">Compiler</bdi> ولا يمكنك كتابته!).</li>
+<li><strong>جميع خصائصه <bdi dir="ltr">Read-Only (</bdi><code>Immutable</code>)</strong> — لا يمكنك تعديلها بعد الإنشاء (<code>emp.Name = "Ali";</code> -&gt; <strong>Compile Error!</strong>).</li>
+<li><strong>لا يمكن أن يحتوي على <bdi dir="ltr">Methods</bdi> أو <bdi dir="ltr">Fields</bdi> أو <bdi dir="ltr">Events</bdi></strong> — خصائص (<code>Properties</code>) فقط!</li>
+<li><strong>لا يمكن تمريره كـ <bdi dir="ltr">Return Type</bdi> صريح لدالة</strong> (نطاقه الأساسي داخل نفس الدالة <bdi dir="ltr">Method Scope</bdi>؛ ولو احتجت إرجاعه خارج الدالة استخدم <code>record</code> أو <bdi dir="ltr">DTO</bdi>!).</li>
+<li><strong>مقارنة القيمة (<code>Value-Based Equality</code>):</strong> الـ <bdi dir="ltr">Compiler</bdi> يولّد له تلقائياً <code>Equals()</code> و <code>GetHashCode()</code> و <code>ToString()</code> مبنية على <strong>قيم الخصائص</strong>!</li>
+<li><strong>مشاركة نفس النوع المولّد:</strong> إذا أنشأت كائنين مجهولين بـ <strong>نفس أسماء الخصائص وبنفس الأنواع وبنفس الترتيب</strong> في نفس الـ <bdi dir="ltr">Assembly</bdi>، يولّد الـ <bdi dir="ltr">Compiler</bdi> <strong>كلاساً واحداً فقط</strong> لهما!</li>
+<li><strong>Slides 19–20 (<code>Quick Checks</code>):</strong> اختبارات سريعة حول محاولة تعديل خاصية في <bdi dir="ltr">Anonymous Type (Compile Error)</bdi> ومقارنة كائنين بـ <code>Equals</code> مقابل <code>==</code>.</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Corrections</bdi> &amp; <bdi dir="ltr">Modern C# Updates (</bdi>تحديثات مهمة من <bdi dir="ltr">Microsoft Learn):</bdi></strong>
+1. <strong>التعديل غير المدمّر بـ <code>with</code> (C# 10+):</strong> السلايدز تذكر أن <bdi dir="ltr">Anonymous Type</bdi> غير قابل للتعديل مطلقاً؛ وهذا صحيح للخصائص نفسها، لكن منذ <strong>C# 10</strong> يمكنك إنشاء نسخة معدّلة منه بأناقة باستخدام <strong><code>with</code> expression</strong>: <code>var emp2 = emp1 with { Salary = 20000m };</code> (ينشئ كائناً جديداً بنفس النوع المجهول مع تغيير <code>Salary</code> فقط!).
+2. <strong>فخ <code>==</code> مقابل <code>.Equals()</code> في <bdi dir="ltr">Anonymous Types:</bdi></strong> رغم أن الـ <bdi dir="ltr">Compiler</bdi> يولّد <code>Equals()</code> لمقارنة <strong>القيم</strong> (<code>a.Equals(b) == true</code>)، إلا أنه <strong>لا يعيد تعريف معامل <code>==</code></strong>! لذلك <code>a == b</code> ما زالت تقارن <strong>المراجع في الذاكرة (<code>Reference Equality</code>)</strong> فترجع <strong><code>false</code></strong> لكائنين مختلفين بنفس القيم! (على عكس <code>record</code> الذي يعيد تعريف <code>==</code> أيضاً!).</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<p>تخيل إنك في مطعم وطلبت وجبة "تيك أواي" سريعة في <strong>علبة فويل مؤقتة</strong> (<code>Anonymous Type</code>) — مش محتاج تصمم طبق خزف فاخر وتطبع عليه اسمك (<code>Class / DTO</code>) لمجرد وجبة هتاكلها دلوقتي وترميها في نفس المكان!
+- العلبة بتتغلف وتتقفل (<code>Immutable</code>) فما تقدرش تغير اللي جواها بعد ما تتقفل.
+- ومش بتبعت العلبة الفويل دي كهدية رسمية لشركة تانية (<strong><bdi dir="ltr">Return Type</bdi> لدالة عامة</strong>) — للهدايا الرسمية بنستخدم علبة فاخرة باسم واضح (<strong><code>record</code> DTO</strong>)!</p>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-what-the-compiler-actually-generates-under-the-hood">3.1 What the Compiler Actually Generates Under the Hood</h3>
+<p>عندما تكتب:</p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">emp1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="w"> </span><span class="p">};</span>
+</code></pre></div>
+<p>يقوم مترجم <bdi dir="ltr">Roslyn</bdi> بتوليد كلاس حقيقي <strong>مغلق (<code>sealed class</code>)</strong> و <strong>Generic</strong> في الـ <bdi dir="ltr">IL</bdi> يشبه هذا تماماً:</p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">internal</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="n">f__AnonymousType0</span><span class="o">&lt;</span><span class="n">TId</span><span class="p">,</span><span class="w"> </span><span class="n">TName</span><span class="o">&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">TId</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">TName</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// Constructor + Value-based Equals() + GetHashCode() + ToString()</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>لذلك:
+- نوعه <strong>Reference Type</strong> (يعيش على الـ <strong>Heap</strong>).
+- <code>emp1.Equals(emp2)</code> تقارن القيم (<code>true</code>)، بينما <code>emp1 == emp2</code> تقارن المراجع (<code>false</code>)!</p>
+<h3 id="32-complete-runnable-c-example-verified-on-net-100">3.2 Complete Runnable C# Example (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// 1) إنشاء Anonymous Type (Projection Initializer يأخذ اسم الخاصية تلقائياً!)</span>
+<span class="kt">string</span><span class="w"> </span><span class="n">department</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"IT"</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">emp1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="p">,</span><span class="w"> </span><span class="n">department</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="c1">// الخاصية الثالثة اسمها department تلقائياً!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">emp2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="p">,</span><span class="w"> </span><span class="n">department</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"IT"</span><span class="w"> </span><span class="p">};</span>
+
+<span class="c1">// 2) نفس الأسماء + نفس الأنواع + نفس الترتيب =&gt; نفس النوع المولّد من الـ Compiler!</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Same Type? {emp1.GetType() == emp2.GetType()}"</span><span class="p">);</span><span class="w"> </span><span class="c1">// True!</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Equals (Value): {emp1.Equals(emp2)}"</span><span class="p">);</span><span class="w">            </span><span class="c1">// True!</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"== (Reference): {emp1 == emp2}"</span><span class="p">);</span><span class="w">                 </span><span class="c1">// False! (فخ انترفيو شهير!)</span>
+
+<span class="c1">// 3) C# 10+ Non-Destructive Mutation باستخدام with</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">emp3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emp1</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Sara"</span><span class="w"> </span><span class="p">};</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">emp3</span><span class="p">);</span><span class="w"> </span><span class="c1">// { Id = 1, Name = Sara, department = IT }</span>
+
+<span class="c1">// 4) ملاحظة الترتيب: تغيير ترتيب الخصائص يولّد نوعاً مختلفاً تماماً!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">empDifferentOrder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="p">,</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">department</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"IT"</span><span class="w"> </span><span class="p">};</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Different order same type? {emp1.GetType() == empDifferentOrder.GetType()}"</span><span class="p">);</span><span class="w"> </span><span class="c1">// False!</span>
+</code></pre></div>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>لماذا <code>Property Order</code> مهم عند إنشاء مصفوفة من <bdi dir="ltr">Anonymous Types</bdi>؟</strong>
+   إذا كتبت:
+   <code>var list = new[] { new { A = 1, B = "x" }, new { B = "y", A = 2 } };</code>
+<strong>سيفشل بـ <bdi dir="ltr">Compile Error</bdi>!</strong> لأن تغيير ترتيب <code>A</code> و <code>B</code> أنشأ نوعين مجهولين مختلفين تماماً في الـ <bdi dir="ltr">Compiler</bdi> فلا يمكن وضعهما في نفس الـ <bdi dir="ltr">Array</bdi>!</li>
+<li><strong>في <bdi dir="ltr">C#</bdi> الحديثة (.<bdi dir="ltr">NET 8/9/10):</bdi> متى نستخدم <code>Anonymous Type</code> مقابل <code>ValueTuple</code> مقابل <code>record</code>؟</strong></li>
+<li><strong><code>Anonymous Type</code>:</strong> داخل نفس الدالة فقط، خاصة في استعلامات <strong>LINQ / EF Core <code>.Select(x =&gt; new { x.Id, x.Name })</code></strong> لأن <bdi dir="ltr">EF Core</bdi> يترجمها مباشرة إلى <code>SELECT Id, Name</code> في <bdi dir="ltr">SQL</bdi>!</li>
+<li><strong><code>ValueTuple</code> <code>(int Id, string Name)</code>:</strong> خفيف جداً (<code>struct</code> على الـ <bdi dir="ltr">Stack</bdi>، صفر <bdi dir="ltr">Heap Allocation</bdi>!) وممتاز لإرجاع قيمتين مؤقتتين من <code>private</code> helper method.</li>
+<li><strong><code>record</code> (<code>public sealed record EmpDto(int Id, string Name);</code>):</strong> المعيار الرسمي في الإنتاج لأي <bdi dir="ltr">DTO</bdi> يخرج من دالة أو <bdi dir="ltr">API Controller</bdi>!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-anonymous-type-vs-valuetuple-vs-record">5.1 Anonymous Type vs ValueTuple vs <code>record</code></h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>Anonymous Type (<code>new { A = 1 }</code>)</th>
+<th>ValueTuple (<code>(int A, string B)</code>)</th>
+<th><code>record</code> (<code>record Dto(int A, string B)</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>المكان في الذاكرة</strong></td>
+<td>Reference Type (<code>class</code> على الـ <strong>Heap</strong>)</td>
+<td>Value Type (<code>struct</code> على الـ <strong>Stack</strong>)</td>
+<td>Reference Type (<code>record class</code> — أو <code>record struct</code>)</td>
+</tr>
+<tr>
+<td><strong>إمكانية إرجاعه من <bdi dir="ltr">Public Method</bdi></strong></td>
+<td><strong>لا</strong> (إلا كـ <code>object</code>/<code>dynamic</code> السيء!)</td>
+<td>نعم (لكنه غير مفضل للـ <bdi dir="ltr">Public APIs)</bdi></td>
+<td><strong>نعم (المعيار الذهبي للـ <bdi dir="ltr">DTOs</bdi>!)</strong></td>
+</tr>
+<tr>
+<td><strong>القابلية للتعديل (<bdi dir="ltr">Mutability)</bdi></strong></td>
+<td><bdi dir="ltr">Immutable (</bdi>يدعم <code>with</code> في C# 10+)</td>
+<td><bdi dir="ltr">Mutable (</bdi>حقول عامة قابلة للتعديل)</td>
+<td>Immutable (<code>init</code> + يدعم <code>with</code>)</td>
+</tr>
+<tr>
+<td><strong><code>==</code> Equality</strong></td>
+<td><strong>Reference Equality (<code>false</code>)!</strong></td>
+<td>Value Equality (<code>true</code>)</td>
+<td><strong>Value Equality (<code>true</code>)</strong></td>
+</tr>
+<tr>
+<td><strong>الترجمة في <bdi dir="ltr">EF Core</bdi> <code>Select</code></strong></td>
+<td><strong>مدعوم بالكامل</strong></td>
+<td>محدود في <bdi dir="ltr">Expression Trees</bdi></td>
+<td><strong>مدعوم بالكامل</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> استخدم <strong>Anonymous Type</strong> للـ <bdi dir="ltr">Projections</bdi> المؤقتة داخل نفس الدالة (خصوصاً في <bdi dir="ltr">LINQ/EF Core)</bdi>، و <strong><code>record</code></strong> لأي كائن بيانات يعبر حدود دالة أو طبقة أو <bdi dir="ltr">API</bdi>!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong>Anonymous Type:</strong> نوع <bdi dir="ltr">Reference Type</bdi> مغلق (<code>sealed</code>) وغير قابل للتعديل يولّده الـ <bdi dir="ltr">Compiler</bdi> تلقائياً بدون اسم صريح.</li>
+<li><strong>Projection Initializer:</strong> اختصار يسمح بكتابة <code>new { emp.Id, emp.Name }</code> فيأخذ الـ <bdi dir="ltr">Compiler</bdi> أسماء الخصائص تلقائياً.</li>
+<li><strong>Non-Destructive Mutation (<code>with</code>):</strong> إنشاء نسخة جديدة من الكائن مع تعديل خاصية أو أكثر دون المساس بالكائن الأصلي (<bdi dir="ltr">C# 10+</bdi> للـ <bdi dir="ltr">Anonymous Types).</bdi></li>
+<li><strong>Value Equality vs Reference Equality:</strong> مقارنة القيم الداخلية للخصائص (<code>.Equals()</code>) مقابل مقارنة عنوان الكائن في الذاكرة (<code>==</code>).</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في استعلامات <strong>EF Core + LINQ</strong> لتجنب جلب أعمدة ضخمة غير مطلوبة من <bdi dir="ltr">SQL Server:</bdi></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// EF Core يترجم هذا الـ Anonymous Type إلى: SELECT e.Id, e.Name, d.Title FROM Employees e JOIN Departments d ...</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">reportRows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Employees</span>
+<span class="w">    </span><span class="p">.</span><span class="n">AsNoTracking</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">IsActive</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="n">Dept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Department</span><span class="p">.</span><span class="n">Title</span><span class="w"> </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToListAsync</span><span class="p">(</span><span class="n">ct</span><span class="p">);</span>
+</code></pre></div>
+<p>وبمجرد الاحتياج لإرجاع النتيجة من الـ <bdi dir="ltr">Service</bdi> إلى الـ <bdi dir="ltr">Controller</bdi>، نحول <code>new { e.Id, e.Name }</code> إلى <code>new EmployeeReportDto(e.Id, e.Name, e.Department.Title)</code>!</p>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-anonymous-type-method-object-dynamic"><bdi dir="ltr">Mistake 1:</bdi> إرجاع <bdi dir="ltr">Anonymous Type</bdi> من <bdi dir="ltr">Method</bdi> كـ <code>object</code> أو <code>dynamic</code>!</h3>
+<p><strong><bdi dir="ltr">BAD (</bdi>يدمر الـ <bdi dir="ltr">Type Safety</bdi> ويجبر المستدعي على استخدام <code>dynamic</code> الخطير!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">public</span><span class="w"> </span><span class="kt">object</span><span class="w"> </span><span class="nf">GetEmployeeSummary</span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="c1">// Anti-Pattern!</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>عرّف <code>record</code> <bdi dir="ltr">DTO</bdi> في سطر واحد وأرجعه بنوع صريح آمن 100%!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">EmployeeSummaryDto</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">);</span>
+<span class="k">public</span><span class="w"> </span><span class="n">EmployeeSummaryDto</span><span class="w"> </span><span class="nf">GetEmployeeSummary</span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="mistake-2-anon1-anon2"><bdi dir="ltr">Mistake 2:</bdi> افتراض أن <code>anon1 == anon2</code> تقارن القيم</h3>
+<p><strong>BAD:</strong> <code>if (anon1 == anon2)</code> -&gt; ترجع <code>false</code> دائماً لكائنين منفصلين!<br/>
+<strong>GOOD:</strong> استخدم <strong><code>anon1.Equals(anon2)</code></strong> (أو استخدم <code>record</code> الذي يدعم <code>==</code> بالقيمة!).</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>احصر استخدام <bdi dir="ltr">Anonymous Types</bdi> داخل نطاق نفس الدالة فقط</strong> (خاصة داخل <bdi dir="ltr">LINQ</bdi> <code>Select</code> / <code>GroupBy</code> المركّب).</li>
+<li><strong>استخدم <code>record</code> DTOs</strong> بمجرد أن تحتاج تمرير النتيجة إلى دالة أخرى أو إرجاعها من <bdi dir="ltr">API.</bdi></li>
+<li><strong>استخدم <bdi dir="ltr">Projection Initializers</bdi></strong> (<code>new { e.Id, e.Name }</code>) لتقليل التكرار.</li>
+<li><strong>استخدم <code>with</code> (C# 10+)</strong> لو احتجت نسخة معدلة من <bdi dir="ltr">Anonymous Type</bdi> بدلاً من إعادة كتابة كل الخصائص.</li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>استخدام <bdi dir="ltr">Anonymous Type</bdi> كمفتاح مركّب (<bdi dir="ltr">Composite Key)</bdi> في <bdi dir="ltr">LINQ</bdi> <code>GroupBy</code> و <code>Join</code>:</strong>
+  لأن الـ <bdi dir="ltr">Compiler</bdi> يولّد تلقائياً <code>Equals()</code> و <code>GetHashCode()</code> مبنيين على قيم الخصائص، فإن كتابة <code>.GroupBy(o =&gt; new { o.CustomerId, o.OrderYear })</code> تعمل بسحر ودقة 100% دون الحاجة لكتابة <code>IEqualityComparer&lt;T&gt;</code> يدوي!</li>
+<li><strong>تأثير الترتيب على الـ <bdi dir="ltr">Compiler Type Sharing:</bdi></strong> الـ <bdi dir="ltr">Compiler</bdi> يشارك نفس الكلاس المجهول فقط إذا تطابقت <strong>الأسماء + الأنواع + الترتيب</strong> في نفس الـ <bdi dir="ltr">Assembly.</bdi> هذا يقلل حجم الـ <bdi dir="ltr">Assembly Metadata</bdi> ويسمح بتمرير الكائنين في نفس القائمة <code>new[] { a, b }</code>.</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-anonymous-type-var"><bdi dir="ltr">Q1 (Junior):</bdi> ما هو الـ <bdi dir="ltr">Anonymous Type</bdi>، ولماذا نضطر لاستخدام <code>var</code> معه، وهل يمكن تعديل خصائصه؟</h3>
+<p><strong>Model Answer:</strong>
+الـ <strong>Anonymous Type</strong> هو كلاس مؤقت مغلق (<code>sealed</code>) يولّده الـ <bdi dir="ltr">Compiler</bdi> تلقائياً بدون اسم صريح لتجميع عدة خصائص <bdi dir="ltr">Read-Only (</bdi>مثل <code>var x = new { Id = 1, Name = "Ali" };</code>). نضطر لاستخدام <code>var</code> لأن اسمه الحقيقي مولّد داخلياً ولا يمكن كتابته. خصائصه <strong>Immutable (Read-Only)</strong> لا تُعدل مباشرة، لكن منذ <strong>C# 10</strong> يمكن إنشاء نسخة معدّلة منه باستخدام معامل <strong><code>with</code></strong>.
+- <strong>Follow-up:</strong> هل الـ <bdi dir="ltr">Anonymous Type</bdi> يُخزن على الـ <bdi dir="ltr">Stack</bdi> أم الـ <bdi dir="ltr">Heap</bdi>؟ (الإجابة: <strong>Reference Type</strong> يُخزن على الـ <strong>Heap</strong> لأن الـ <bdi dir="ltr">Compiler</bdi> يولده كـ <code>sealed class</code>).
+- <strong>Red Flag Answer:</strong> "الـ <bdi dir="ltr">Anonymous Type</bdi> هو <code>struct</code> قابل للتعديل."</p>
+<h3 id="q2-mid-aequalsb-a-b-new-id-1-new-id-1"><bdi dir="ltr">Q2 (Mid):</bdi> ماذا تطبع <code>a.Equals(b)</code> وماذا تطبع <code>a == b</code> لكائنين مجهولين بنفس القيم <code>new { Id = 1 }</code> و <code>new { Id = 1 }</code>، ولماذا؟</h3>
+<p><strong>Model Answer:</strong>
+- <strong><code>a.Equals(b)</code> تطبع <code>True</code></strong> لأن الـ <bdi dir="ltr">Compiler</bdi> يعيد تعريف <code>Equals()</code> و <code>GetHashCode()</code> تلقائياً لمقارنة <strong>قيم الخصائص</strong>.
+- <strong><code>a == b</code> تطبع <code>False</code></strong> لأن الـ <bdi dir="ltr">Compiler</bdi> <strong>لا يعيد تعريف معامل <code>==</code></strong> للـ <bdi dir="ltr">Anonymous Types</bdi>، فيستخدم المقارنة الافتراضية للمراجع (<code>Reference Equality</code>) وبما أنهما كائنان مختلفان في الـ <bdi dir="ltr">Heap</bdi> ترجع <code>False</code>!
+- <strong>Follow-up:</strong> ماذا لو غيّرنا ترتيب الخصائص بين <code>new { Id = 1, Name = "A" }</code> و <code>new { Name = "A", Id = 1 }</code>؟ (الإجابة: يولّد الـ <bdi dir="ltr">Compiler</bdi> نوعين مختلفين تماماً فترجع <code>Equals</code> قيمة <code>False</code> ولا يمكن وضعهما في نفس المصفوفة!).
+- <strong>Red Flag Answer:</strong> "الاثنين <code>True</code> زي الـ <code>record</code>."</p>
+<h3 id="q3-senior-anonymous-type-code-review-record-valuetuple"><bdi dir="ltr">Q3 (Senior):</bdi> متى تستخدم <bdi dir="ltr">Anonymous Type</bdi> في كود الإنتاج ومتى ترفضه في <bdi dir="ltr">Code Review</bdi> وتطلب استبداله بـ <code>record</code> أو <code>ValueTuple</code>؟</h3>
+<p><strong>Model Answer:</strong>
+أقبله فقط داخل <strong>نطاق نفس الدالة</strong> في استعلامات <bdi dir="ltr">LINQ</bdi> الوسيطة (مثل <code>GroupBy(x =&gt; new { x.DeptId, x.Year })</code> أو <code>Select</code> مؤقتة لتحويلها فوراً). وأرفضه فوراً في <bdi dir="ltr">Code Review</bdi> إذا حاول المطور إرجاعه من <bdi dir="ltr">Method</bdi> كـ <code>object</code>/<code>dynamic</code> أو تمريره بين الطبقات؛ وأطلب استبداله بـ <strong><code>record</code> DTO</strong> (للعقود والـ <bdi dir="ltr">Public APIs)</bdi> أو <strong><code>ValueTuple</code></strong> (لدوال <code>private</code> حساسة للأداء تحتاج صفر <bdi dir="ltr">Heap Allocation).
+-</bdi> <strong>Follow-up:</strong> لماذا يعمل <bdi dir="ltr">Anonymous Type</bdi> كمفتاح في <code>Dictionary</code> أو <code>GroupBy</code> بكفاءة؟ (الإجابة: لأن الـ <bdi dir="ltr">Compiler</bdi> يولّد <code>GetHashCode()</code> و <code>Equals()</code> ثابتين مبنيين على قيم الخصائص الـ <bdi dir="ltr">Immutable).
+-</bdi> <strong>Red Flag Answer:</strong> "نرجّع <bdi dir="ltr">Anonymous Type</bdi> من الـ <bdi dir="ltr">Repository</bdi> كـ <code>IEnumerable&lt;dynamic&gt;</code> عشان نوفر كتابة <bdi dir="ltr">DTOs.</bdi>"</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>القاعدة</th>
+<th>التفاصيل المختصرة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>التعريف</strong></td>
+<td><code>var x = new { Id = 1, Name = "Ahmed" };</code> (<code>sealed class</code> على الـ <bdi dir="ltr">Heap)</bdi></td>
+</tr>
+<tr>
+<td><strong>التعديل (C# 10+)</strong></td>
+<td>الخصائص <bdi dir="ltr">Read-Only</bdi>؛ أنشئ نسخة معدلة بـ <code>var y = x with { Name = "Sara" };</code></td>
+</tr>
+<tr>
+<td><strong>المقارنة</strong></td>
+<td><code>a.Equals(b)</code> = <strong>True</strong> (Value) · <code>a == b</code> = <strong>False</strong> (Reference!)</td>
+</tr>
+<tr>
+<td><strong>مشاركة النوع</strong></td>
+<td>نفس الأسماء + نفس الأنواع + <strong>نفس الترتيب</strong> في نفس الـ <bdi dir="ltr">Assembly</bdi></td>
+</tr>
+<tr>
+<td><strong>حدود الاستخدام</strong></td>
+<td>داخل نفس الدالة (<bdi dir="ltr">LINQ</bdi> <code>Select</code>/<code>GroupBy</code>) فقط؛ للخارج استخدم <strong><code>record</code></strong></td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

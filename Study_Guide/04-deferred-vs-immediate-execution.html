@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 04: Deferred vs Immediate Execution (التنفيذ المؤجل مقابل التنفيذ الفوري — مصدر #1 لأخطاء LINQ!)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+/* Pygments light-friendly tokens */
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-var-dynamic-and-object.html">Unit 01</a><a href="02-anonymous-types.html">Unit 02</a><a href="03-linq-foundations-syntax-and-delegates.html">Unit 03</a><a href="04-deferred-vs-immediate-execution.html">Unit 04</a><a href="05-filtering-where-and-oftype.html">Unit 05</a><a href="06-projection-select-and-selectmany.html">Unit 06</a><a href="07-ordering-orderby-thenby-and-reverse.html">Unit 07</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-04-deferred-vs-immediate-execution-1-linq"><bdi dir="ltr">Unit 04: Deferred vs Immediate Execution (</bdi>التنفيذ المؤجل مقابل التنفيذ الفوري — مصدر #1 لأخطاء <bdi dir="ltr">LINQ</bdi>!)</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Slides 37–42 (Section 04, Deferred Execution, Immediate Execution, Visual Analogy Recipe vs Cooked Meal, &amp; Quick Checks 41–42)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 8/9/10 (<code>System.Linq</code>)</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Slides 37–42</strong> القسم الرابع (<strong>SECTION 04 — Deferred vs Immediate Execution</strong>)، والذي وصفته السلايدز بدقة بأنه <strong>"Understanding WHEN your query actually runs — the #1 source of LINQ bugs"</strong>:</p>
+<ul>
+<li><strong>Slide 38 (<code>Deferred Execution</code>):</strong></li>
+<li>كتابة الاستعلام <code>var query = numbers.Where(n =&gt; n &gt; 1);</code> <strong>لا تنفّذ الاستعلام أبداً وقت التعريف!</strong> هي فقط تبني "خطة الاستعلام" (<bdi dir="ltr">Iterator Object).</bdi></li>
+<li>متى يتنفذ الاستعلام فعلياً؟ فقط لحظة <strong>التكرار عليه (<code>Enumeration</code>)</strong> مثل <code>foreach</code> أو <code>string.Join</code> أو <code>ToList()</code>!</li>
+<li>وإذا تعدّلت القائمة الأصلية (<code>numbers.Add(4)</code>) <strong>بعد</strong> تعريف <code>query</code> و <strong>قبل</strong> التكرار، سيرى الاستعلام القيمة الجديدة <code>4</code> (كما في <bdi dir="ltr">Exercise #5</bdi>، <bdi dir="ltr">Slide 77)</bdi>!</li>
+<li><strong>أبرز مشغلات الـ <bdi dir="ltr">Deferred Execution:</bdi></strong> <code>Where</code>, <code>Select</code>, <code>SelectMany</code>, <code>OfType</code>, <code>OrderBy</code>, <code>ThenBy</code>, <code>Reverse</code>, <code>Take</code>, <code>Skip</code>, <code>Distinct</code>.</li>
+<li><strong>Slide 39 (<code>Immediate Execution — Forcing Query to Run</code>):</strong></li>
+<li>مشغلات تجبر الاستعلام على التنفيذ <strong>فوراً في نفس السطر</strong> وتجمّد النتيجة في الذاكرة (<bdi dir="ltr">Materialization):</bdi></li>
+<li><strong>مشغلات التحويل (<bdi dir="ltr">Conversion):</bdi></strong> <code>ToList()</code>, <code>ToArray()</code>, <code>ToDictionary()</code>, <code>ToHashSet()</code>.</li>
+<li><strong>مشغلات القيمة الواحدة / التجميع (<bdi dir="ltr">Scalar / Element):</bdi></strong> <code>Count()</code>, <code>Sum()</code>, <code>Average()</code>, <code>Min()</code>, <code>Max()</code>, <code>First()</code>, <code>FirstOrDefault()</code>, <code>Single()</code>, <code>Any()</code>, <code>All()</code>.</li>
+<li><strong>Slide 40 (<code>Deferred vs Immediate — Visual Analogy</code>):</strong></li>
+<li><strong><bdi dir="ltr">Deferred</bdi> = <bdi dir="ltr">Recipe (</bdi>وصفة طبخ مكتوبة):</strong> كتبت التعليمات بس ولسه ما طبختش! لو غيرت المكونات (<code>numbers.Add(4)</code>) قبل الطبخ، الأكلة هتتغير!</li>
+<li><strong><bdi dir="ltr">Immediate</bdi> = <bdi dir="ltr">Cooked Meal (</bdi>وجبة مطبوخة جاهزة):</strong> طبختها دلوقتي وحطيتها في الطبق (<code>.ToList()</code>)! لو غيرت المكونات في التلاجة بعدها، الطبق هيفضل ثابت زي ما هو!</li>
+<li><strong>Slides 41–42 (<code>Quick Checks</code>):</strong> أسئلة توقع الناتج عند تعديل القائمة قبل <code>foreach</code> مقابل بعد <code>.ToList()</code>.</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Corrections</bdi> &amp; <bdi dir="ltr">Crucial Senior Depth (</bdi>فارق مهم تغفله أغلب الشروحات!):</strong>
+1. <strong>الـ <bdi dir="ltr">Deferred Execution</bdi> ينقسم داخلياً إلى نوعين: <bdi dir="ltr">Streaming vs Non-Streaming (Buffering)</bdi>!</strong>
+   - <strong>Deferred Streaming (<code>Where</code>, <code>Select</code>, <code>Take</code>, <code>OfType</code>):</strong> يقرأ عنصراً واحداً، يعالجه، ويسلّمه فوراً بـ <code>yield return</code> (يستهلك <code>O(1)</code> ذاكرة فقط! ممتاز لملايين الصفوف!).
+   - <strong>Deferred Non-Streaming / Buffering (<code>OrderBy</code>, <code>Reverse</code>, <code>GroupBy</code>):</strong> مؤجل أيضاً (لا يبدأ قبل <code>foreach</code>)، لكن بمجرد أن تطلب أول عنصر، <strong>يضطر لقراءة وتخزين كل العناصر في الذاكرة (<code>O(N)</code>)</strong> قبل أن يسلّمك أول عنصر (لأنه لا يستطيع معرفة أصغر رقم قبل رؤية الأرقام كلها!).
+2. <strong>خطر <bdi dir="ltr">Multiple Enumeration:</bdi></strong> إذا مررت <code>IEnumerable&lt;T&gt;</code> غير مادي (<bdi dir="ltr">Deferred)</bdi> لدالة عملت عليه <code>.Count()</code> ثم <code>foreach</code> ثم <code>.Any()</code>، سيتنفذ الاستعلام بالكامل <strong>3 مرات منفصلة</strong> (و3 استعلامات <bdi dir="ltr">SQL</bdi> في <bdi dir="ltr">EF Core</bdi>!)!</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<p>تخيل إنك سجّلت <strong>قائمة مشتريات ذكية (<bdi dir="ltr">Recipe</bdi> — <bdi dir="ltr">Deferred)</bdi></strong> بتقول: "هات كل الفواكه اللي في الثلاجة وسعرها فوق 10 جنيه":
+- في اللحظة اللي كتبت فيها الورقة، إنت لسه ما فتحتش الثلاجة!
+- لو أخوك حط <strong>مانجو بـ 50 جنيه</strong> في الثلاجة (<code>numbers.Add(50)</code>) قبل ما تفتحها، ولما تفتحها في الـ <code>foreach</code> هتلاقي المانجو موجودة!
+- ولو فتحت الثلاجة مرتين بنفس الورقة (<code>foreach</code> مرتين)، هتعدّ الفواكه من الأول <strong>مرتين</strong> (<strong>Multiple Enumeration</strong>)!
+- أما لو حطيت الفواكه اللي طلعتلك في <strong>شنطة مقفولة (<code>.ToList()</code> — Immediate / Cooked Meal)</strong>، خلاص الشنطة ثابتة حتى لو أخوك فضّى الثلاجة كلها بعدها!</p>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-how-deferred-execution-works-internally-yield-return-state-machine">3.1 How Deferred Execution Works Internally (<code>yield return</code> State Machine)</h3>
+<p>كيف تستطيع <code>Where()</code> ألا تتنفذ عند استدعائها؟ لأنها مكتوبة في .<bdi dir="ltr">NET</bdi> باستخدام <strong><code>yield return</code></strong> (<bdi dir="ltr">Iterator Block</bdi> يحوله الـ <bdi dir="ltr">Compiler</bdi> إلى <code>IEnumerator&lt;T&gt;</code> State Machine!):</p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">IEnumerable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">MyWhere</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="k">this</span><span class="w"> </span><span class="n">IEnumerable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">source</span><span class="p">,</span><span class="w"> </span><span class="n">Func</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">predicate</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">source</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">predicate</span><span class="p">(</span><span class="n">item</span><span class="p">))</span>
+<span class="w">            </span><span class="k">yield</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">item</span><span class="p">;</span><span class="w"> </span><span class="c1">// يتوقف هنا ويسلم العنصر فوراً (Streaming Lazy Evaluation!)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>لا يدخل الكود جسم الحلقة <code>foreach</code> إطلاقاً إلا عند استدعاء <strong><code>MoveNext()</code></strong> لأول مرة!</p>
+<h3 id="32-complete-runnable-c-demo-deferred-vs-immediate-captured-variable-trap-verified-on-net-100">3.2 Complete Runnable C# Demo: Deferred vs Immediate &amp; Captured Variable Trap (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span>
+
+<span class="c1">// 1) Deferred Execution (Recipe): لا يتنفذ هنا!</span>
+<span class="n">IEnumerable</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">deferredQuery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">numbers</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="c1">// 2) Immediate Execution (Cooked Meal): يتنفذ فوراً ويجمد النتيجة { 2, 3 }</span>
+<span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">immediateSnapshot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">numbers</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span>
+
+<span class="c1">// تعديل المصدر بعد تعريف الاستعلامين</span>
+<span class="n">numbers</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span>
+<span class="n">numbers</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Deferred sees new items:  {string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", deferredQuery)}"</span><span class="p">);</span><span class="w">     </span><span class="c1">// 2, 3, 4, 5</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Immediate stays frozen:   {string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", immediateSnapshot)}"</span><span class="p">);</span><span class="w"> </span><span class="c1">// 2, 3</span>
+
+<span class="c1">// 3) إثبات الـ Multiple Enumeration (الـ Lambda تتنفذ مرتين!)</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">calls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">tracked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">numbers</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">calls</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="p">});</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">c1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tracked</span><span class="p">.</span><span class="n">Count</span><span class="p">();</span><span class="w"> </span><span class="c1">// تنفّذ 1 (5 استدعاءات)</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">c2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tracked</span><span class="p">.</span><span class="n">Count</span><span class="p">();</span><span class="w"> </span><span class="c1">// تنفّذ 2 (5 استدعاءات أخرى = 10!)</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Count={c1}, Lambda invoked {calls} times due to Multiple Enumeration!"</span><span class="p">);</span>
+</code></pre></div>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>خطأ <code>ObjectDisposedException</code> في <bdi dir="ltr">EF Core</bdi> بسبب <bdi dir="ltr">Deferred Execution</bdi>!</strong>
+   من أشهر الأخطاء في .<bdi dir="ltr">NET Backend:</bdi>
+   <code>csharp
+   public IEnumerable&lt;Order&gt; GetBigOrders()
+   {
+       using var db = new AppDbContext();
+       return db.Orders.Where(o =&gt; o.Total &gt; 1000m); // كارثة! الاستعلام لم يتنفذ بعد!
+   } // هنا يُغلق الـ DbContext! وعندما يلف المستدعي بـ foreach سينفجر بـ ObjectDisposedException!</code>
+<strong>الحل:</strong> نفّذ <strong>Immediate Execution (<code>.ToList()</code> / <code>await .ToListAsync(ct)</code>)</strong> قبل الخروج من بلوك <code>using</code>!</li>
+<li><strong>فخ تعديل متغير الـ <bdi dir="ltr">Closure</bdi> قبل تنفيذ الاستعلام المؤجل:</strong>
+<code>csharp
+   int threshold = 5;
+   var q = numbers.Where(n =&gt; n &gt; threshold); // يلتقط المتغير نفسه وليس قيمته 5!
+   threshold = 100; // الآن عند التكرار على q سيفلتر بـ n &gt; 100 وليس n &gt; 5!</code></li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-deferred-streaming-vs-deferred-buffering-vs-immediate-execution">5.1 Deferred Streaming vs Deferred Buffering vs Immediate Execution</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>متى يبدأ التنفيذ؟</th>
+<th>استهلاك الذاكرة</th>
+<th>يتأثر بتعديل المصدر لاحقاً؟</th>
+<th>أمثلة مشغلات</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Deferred — Streaming</strong></td>
+<td>عند <code>foreach</code> / <code>MoveNext()</code></td>
+<td><strong><code>O(1)</code></strong> (عنصر بعنصر!)</td>
+<td><strong>نعم</strong></td>
+<td><code>Where</code>, <code>Select</code>, <code>SelectMany</code>, <code>OfType</code>, <code>Take</code>, <code>Skip</code></td>
+</tr>
+<tr>
+<td><strong>Deferred — Buffering</strong></td>
+<td>عند أول <code>MoveNext()</code></td>
+<td><strong><code>O(N)</code></strong> (يخزّن الكل أولاً)</td>
+<td><strong>نعم</strong> (قبل أول <code>MoveNext()</code>)</td>
+<td><code>OrderBy</code>, <code>OrderByDescending</code>, <code>Reverse</code>, <code>GroupBy</code></td>
+</tr>
+<tr>
+<td><strong>Immediate Execution</strong></td>
+<td><strong>فوراً لحظة الاستدعاء</strong></td>
+<td><code>O(N)</code> (لـ <code>ToList</code>) أو <code>O(1)</code> (لـ <code>Count</code>)</td>
+<td><strong>لا (النتيجة مجمدة)</strong></td>
+<td><code>ToList</code>, <code>ToArray</code>, <code>Count</code>, <code>First</code>, <code>Sum</code>, <code>Any</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> أبقِ الاستعلام <strong>Deferred</strong> أثناء تركيبه (للاستفادة من <bdi dir="ltr">Streaming</bdi> و <code>Take(10)</code> دون تحميل المليون عنصر)، ثم استدعِ <strong>Immediate Execution (<code>.ToList()</code> / <code>ToListAsync()</code>)</strong> مرة واحدة فقط في اللحظة التي تحتاج فيها تجميد النتائج أو تكرارها أكثر من مرة أو إغلاق <code>DbContext</code>!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong><bdi dir="ltr">Deferred Execution (</bdi>التنفيذ المؤجل):</strong> تأجيل تنفيذ استعلام <bdi dir="ltr">LINQ</bdi> حتى لحظة قراءة عناصره الفعلية عبر <code>foreach</code> أو مشغل فوري.</li>
+<li><strong><bdi dir="ltr">Immediate Execution (</bdi>التنفيذ الفوري):</strong> إجبار الاستعلام على التنفيذ لحظياً وتخزين أو إرجاع نتيجته النهائية فوراً.</li>
+<li><strong>Materialization:</strong> تحويل استعلام مؤجل (<code>IEnumerable</code>/<code>IQueryable</code>) إلى مجموعة مادية في الذاكرة مثل <code>List&lt;T&gt;</code> أو <code>T[]</code>.</li>
+<li><strong>Multiple Enumeration:</strong> تكرار استعلام مؤجل أكثر من مرة مما يعيد تنفيذ الاستعلام (أو ضرب <bdi dir="ltr">SQL Server)</bdi> مع كل مرة.</li>
+<li><strong>Streaming vs Buffering:</strong> معالجة العناصر واحداً تلو الآخر (<code>O(1)</code> ذاكرة) مقابل تحميل كل العناصر للذاكرة قبل تسليم أول عنصر (<code>O(N)</code> ذاكرة).</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في معالجة ملف <bdi dir="ltr">Log</bdi> ضخم بحجم <code>10 GB</code> في بيئة إنتاج حقيقية بـ C#:
+- استخدام <code>File.ReadLines(path)</code> (<strong>Deferred Streaming</strong> — يقرأ سطراً بسطر من القرص) مع <code>.Where(l =&gt; l.Contains("ERROR")).Take(50)</code> يتوقف فوراً عند إيجاد أول 50 خطأ ويستهلك <strong><code>&lt; 5 MB</code> RAM</strong> فقط!
+- بينما <code>File.ReadAllLines(path)</code> (<strong>Immediate</strong>) يحاول تحميل الـ <code>10 GB</code> كلها في <bdi dir="ltr">RAM</bdi> مرة واحدة فيفجر التطبيق فوراً بـ <code>OutOfMemoryException</code>!</p>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-multiple-enumeration-ienumerablet-resharperrider"><bdi dir="ltr">Mistake 1: Multiple Enumeration</bdi> على <code>IEnumerable&lt;T&gt;</code> (تحذير <bdi dir="ltr">ReSharper/Rider</bdi> الأشهر!)</h3>
+<p><strong><bdi dir="ltr">BAD (</bdi>يشغّل الاستعلام المكلف — أو استعلام <bdi dir="ltr">SQL</bdi> — مرتين بلا داعٍ!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">ProcessOrders</span><span class="p">(</span><span class="n">IEnumerable</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">orders</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">orders</span><span class="p">.</span><span class="n">Any</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="p">;</span><span class="w">         </span><span class="c1">// Enumeration #1!</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">orders</span><span class="p">.</span><span class="n">Count</span><span class="p">());</span><span class="w"> </span><span class="c1">// Enumeration #2!</span>
+<span class="w">    </span><span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">orders</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span><span class="w">      </span><span class="c1">// Enumeration #3!</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>اعمل <bdi dir="ltr">Materialization</bdi> مرة واحدة إلى <code>IReadOnlyList&lt;Order&gt;</code> أو <code>List&lt;Order&gt;</code> ثم استخدم <code>.Count</code>!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">ProcessOrders</span><span class="p">(</span><span class="n">IEnumerable</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">orders</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">IReadOnlyList</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">IReadOnlyList</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="n">ToList</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">list</span><span class="p">.</span><span class="n">Count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">list</span><span class="p">.</span><span class="n">Count</span><span class="p">);</span>
+<span class="w">    </span><span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">list</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="mistake-2-ef-core-using-var-db-new-appdbcontext"><bdi dir="ltr">Mistake 2:</bdi> إرجاع استعلام <bdi dir="ltr">EF Core</bdi> مؤجل بعد إغلاق <code>using var db = new AppDbContext()</code></h3>
+<p><strong>BAD:</strong> ينفجر المستدعي بـ <code>ObjectDisposedException</code>!<br/>
+<strong>GOOD:</strong> نفّذ <code>await query.ToListAsync(ct)</code> داخل الـ <code>using</code> قبل إغلاق الـ <code>DbContext</code>.</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>استدعِ <code>.ToList()</code> / <code>.ToArray()</code> مرة واحدة فقط في نهاية الـ <bdi dir="ltr">Pipeline</bdi></strong> (وليس بعد كل <code>.Where()</code> و <code>.Select()</code>!).</li>
+<li><strong>إذا كنت ستقرأ التسلسل أكثر من مرة، اعمل له <bdi dir="ltr">Materialize</bdi> أولاً</strong> لتفادي <bdi dir="ltr">Multiple Enumeration.</bdi></li>
+<li><strong>استخدم <code>.Any()</code> بدلاً من <code>.Count() &gt; 0</code></strong> لفحص وجود عناصر؛ لأن <code>.Any()</code> يتوقف عند <strong>أول عنصر (<code>O(1)</code>)</strong> بينما <code>.Count()</code> يمر على كل العناصر (<code>O(N)</code>)!</li>
+<li><strong>انتبه لتعديل متغيرات الـ <bdi dir="ltr">Closure</bdi></strong> بعد تعريف استعلام مؤجل وقبل تنفيذه.</li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>لماذا <code>.ToList()</code> في منتصف سلسلة <bdi dir="ltr">LINQ</bdi> تدمر الأداء (<bdi dir="ltr">Premature Materialization)</bdi>؟</strong>
+  كتابة <code>db.Orders.Where(o =&gt; o.IsActive).ToList().Where(o =&gt; o.Total &gt; 500).Take(10)</code> تسحب 200,000 طلب نشط إلى <bdi dir="ltr">RAM</bdi> ثم تأخذ 10 فقط! إزالة الـ <code>.ToList()</code> الوسطية تجعل كل شيء <strong>Deferred <code>IQueryable</code></strong> فيولّد <bdi dir="ltr">SQL Server</bdi> <code>SELECT TOP (10) Id, Total FROM Orders WHERE IsActive = 1 AND Total &gt; 500</code>!</li>
+<li><strong>ترتيب <code>Take</code> قبل أم بعد <code>OrderBy</code>؟</strong> لأن <code>OrderBy</code> عملية <strong>Buffering (<code>O(N)</code>)</strong> و <code>Take</code> عملية <strong>Streaming</strong>، فإن <code>OrderBy(x =&gt; x.Total).Take(10)</code> في <bdi dir="ltr">SQL</bdi> تترجم إلى <code>TOP(10) ORDER BY</code> سريع جداً، وفي الذاكرة ترتّب الكل ثم تأخذ 10؛ أما <code>Take(10).OrderBy(x =&gt; x.Total)</code> فتأخذ أول 10 عناصر عشوائية فقط ثم ترتّبها — فرق ضخم في المعنى والنتيجة!</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-deferred-execution-immediate-execution-linq"><bdi dir="ltr">Q1 (Junior):</bdi> اشرح الفرق بين <bdi dir="ltr">Deferred Execution</bdi> و <bdi dir="ltr">Immediate Execution</bdi> في <bdi dir="ltr">LINQ</bdi> مع مثال؟</h3>
+<p><strong>Model Answer:</strong>
+في <strong>Deferred Execution</strong> (مثل <code>Where</code>, <code>Select</code>, <code>OrderBy</code>)، لا يُنفّذ الاستعلام لحظة كتابته بل يُؤجّل حتى يتم التكرار عليه (<code>foreach</code>)؛ فلو تغيّرت القائمة الأصلية قبل الـ <code>foreach</code> ستظهر التغييرات الجديدة في النتيجة (مثل وصفة الطبخ). أما <strong>Immediate Execution</strong> (مثل <code>ToList()</code>, <code>Count()</code>, <code>First()</code>) فينفذ الاستعلام فوراً ويجمّد النتيجة في الذاكرة (مثل الوجبة المطبوخة).
+- <strong>Follow-up:</strong> إيه ناتج الكود <code>var q = list.Where(x =&gt; x &gt; 1); list.Add(4);</code> عند طباعة <code>q</code> إذا كانت <code>list = {1,2,3}</code>؟ (الإجابة: <code>2, 3, 4</code> بسبب <bdi dir="ltr">Deferred Execution</bdi>!).
+- <strong>Red Flag Answer:</strong> "النتيجة <code>2, 3</code> لأن <code>Where</code> اتنفذت قبل <code>list.Add(4)</code>."</p>
+<h3 id="q2-mid-multiple-enumeration-any-count-0-ienumerablet"><bdi dir="ltr">Q2 (Mid):</bdi> ما هي مشكلة <bdi dir="ltr">Multiple Enumeration</bdi>، وما الفرق في الأداء بين <code>.Any()</code> و <code>.Count() &gt; 0</code> على <code>IEnumerable&lt;T&gt;</code>؟</h3>
+<p><strong>Model Answer:</strong>
+<strong>Multiple Enumeration</strong> تحدث عندما تكرّر استعلاماً مؤجلاً أكثر من مرة (مثلاً <code>if (q.Any()) foreach (var x in q)</code>), فيعيد <bdi dir="ltr">LINQ</bdi> تنفيذ الاستعلام (أو إرسال استعلام <bdi dir="ltr">SQL</bdi> جديد!) في كل مرة. نحلها بعمل <bdi dir="ltr">Materialization</bdi> مرة واحدة (<code>ToList()</code>). أما <code>.Any()</code> فتتوقف فور العثور على <strong>أول عنصر</strong> (<code>O(1)</code> وفي <bdi dir="ltr">SQL</bdi> تولّد <code>EXISTS</code>)، بينما <code>.Count() &gt; 0</code> تعدّ <strong>كل العناصر</strong> (<code>O(N)</code>) إلا إذا كانت المجموعة <code>ICollection&lt;T&gt;</code>!
+- <strong>Follow-up:</strong> لماذا يفشل إرجاع <code>db.Orders.Where(o =&gt; o.IsActive)</code> من دالة فيها <code>using var db = new AppDbContext()</code>؟ (الإجابة: لأن الاستعلام مؤجل ولن يتنفذ إلا بعد إغلاق الـ <code>DbContext</code> فيرمي <code>ObjectDisposedException</code>).
+- <strong>Red Flag Answer:</strong> "<code>.Count() &gt; 0</code> و <code>.Any()</code> زي بعض بالضبط في الأداء."</p>
+<h3 id="q3-senior-deferred-streaming-operators-deferred-buffering-operators-ram-5"><bdi dir="ltr">Q3 (Senior):</bdi> ما الفرق بين <bdi dir="ltr">Deferred Streaming Operators</bdi> و <bdi dir="ltr">Deferred Buffering Operators</bdi>، وكيف يؤثر ذلك على استهلاك <bdi dir="ltr">RAM</bdi> عند معالجة 5 ملايين سجل؟</h3>
+<p><strong>Model Answer:</strong>
+كلاهما مؤجل لا يبدأ قبل <code>MoveNext()</code>، لكن <strong>Streaming Operators</strong> (<code>Where</code>, <code>Select</code>, <code>Take</code>, <code>OfType</code>) تعالج وتسلّم عنصراً واحداً في كل مرة بـ <code>yield return</code> فتستهلك <strong><code>O(1)</code> RAM</strong> فقط حتى على 5 ملايين سجل (مثلاً عند قراءة ملف <code>10 GB</code> بـ <code>File.ReadLines</code>). أما <strong>Buffering Operators</strong> (<code>OrderBy</code>, <code>Reverse</code>, <code>GroupBy</code>) فتضطر عند أول <code>MoveNext()</code> إلى قراءة وتخزين الـ 5 ملايين سجل كلها في الذاكرة (<strong><code>O(N)</code> RAM</strong>) قبل إرجاع أول عنصر!
+- <strong>Follow-up:</strong> لماذا يُنصح بوضع <code>.Where()</code> قبل <code>.OrderBy()</code> دائماً؟ (الإجابة: لتقليل عدد العناصر <code>N</code> التي تحتاج <code>OrderBy</code> لعمل <bdi dir="ltr">Buffering</bdi> و <bdi dir="ltr">Sorting</bdi> لها في الذاكرة!).
+- <strong>Red Flag Answer:</strong> "كل مشغلات <bdi dir="ltr">Deferred Execution</bdi> بتستهلك <code>O(1)</code> ذاكرة."</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>القاعدة السريعة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Deferred Streaming (<code>O(1)</code> RAM)</strong></td>
+<td><code>Where</code>, <code>Select</code>, <code>SelectMany</code>, <code>OfType</code>, <code>Take</code>, <code>Skip</code></td>
+</tr>
+<tr>
+<td><strong>Deferred Buffering (<code>O(N)</code> RAM)</strong></td>
+<td><code>OrderBy</code>, <code>OrderByDescending</code>, <code>Reverse</code>, <code>GroupBy</code></td>
+</tr>
+<tr>
+<td><strong>Immediate Execution</strong></td>
+<td><code>ToList</code>, <code>ToArray</code>, <code>ToDictionary</code>, <code>Count</code>, <code>First</code>, <code>Single</code>, <code>Sum</code>, <code>Any</code>, <code>All</code></td>
+</tr>
+<tr>
+<td><strong>فحص وجود عناصر</strong></td>
+<td>استخدم <strong><code>.Any()</code></strong> دائماً بدلاً من <code>.Count() &gt; 0</code></td>
+</tr>
+<tr>
+<td><strong>قاعدة الـ <bdi dir="ltr">Materialization</bdi></strong></td>
+<td>نفّذ <code>.ToList()</code> مرة واحدة فقط في النهاية (وقبل إغلاق <code>DbContext</code>!)</td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 06: Projection Operators — `Select()`, Index Overload &amp; `SelectMany()` (التحويل والتسطيح)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+/* Pygments light-friendly tokens */
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-var-dynamic-and-object.html">Unit 01</a><a href="02-anonymous-types.html">Unit 02</a><a href="03-linq-foundations-syntax-and-delegates.html">Unit 03</a><a href="04-deferred-vs-immediate-execution.html">Unit 04</a><a href="05-filtering-where-and-oftype.html">Unit 05</a><a href="06-projection-select-and-selectmany.html">Unit 06</a><a href="07-ordering-orderby-thenby-and-reverse.html">Unit 07</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-06-projection-operators-select-index-overload-selectmany">Unit 06: Projection Operators — <code>Select()</code>, Index Overload &amp; <code>SelectMany()</code> (التحويل والتسطيح)</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Slides 53–63 (Section 06, <code>Select()</code>, <code>Select()</code> Index Overload, <code>SelectMany()</code>, Visual Comparison, &amp; Quick Checks 58–63)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 8/9/10 (<code>System.Linq</code>) · EF Core</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Slides 53–63</strong> القسم السادس (<strong>SECTION 06 — Projection: Transforming data with <code>Select</code> and <code>SelectMany</code></strong>):</p>
+<ul>
+<li><strong>Slide 54 (<code>Select()</code> — Transform Each Element):</strong></li>
+<li>مشغّل <strong>Deferred Streaming</strong> يأخذ كل عنصر من النوع <code>TSource</code> ويحوّله إلى شكل جديد <code>TResult</code> (1-to-1 Mapping — <strong>عدد العناصر الناتجة يساوي دائماً عدد العناصر الداخلة!</strong>).</li>
+<li>أمثلة: استخلاص خاصية واحدة (<code>employees.Select(e =&gt; e.Name)</code>), تحويل رياضي (<code>numbers.Select(n =&gt; n * 2)</code>), أو إنشاء <strong>Anonymous Type / DTO</strong> (<code>employees.Select(e =&gt; new { e.Name, Annual = e.Salary * 12 })</code>).</li>
+<li><strong>Slide 55 (<code>Select()</code> — Index Overload):</strong></li>
+<li>النسخة الثانية <code>Select((item, index) =&gt; $"{index + 1}. {item}")</code> تستقبل العنصر وترتيبه الصفري (<code>0, 1, 2</code>) لترقيم النتائج مثل:
+    <code>names.Select((name, idx) =&gt; $"{idx + 1}. {name}")</code> -&gt; <code>"1. Ahmed"</code>, <code>"2. Sara"</code>!</li>
+<li><strong>هام:</strong> متاح في <strong><bdi dir="ltr">Method Syntax</bdi> فقط</strong> وفي الذاكرة (<code>LINQ to Objects</code>) ولا يُترجم إلى <bdi dir="ltr">SQL</bdi> في <bdi dir="ltr">EF Core</bdi>!</li>
+<li><strong>Slide 56 &amp; Slide 57 (<code>SelectMany()</code> — Flatten Nested Collections &amp; Visual Comparison):</strong></li>
+<li>مشغّل <strong>Deferred Streaming</strong> يحوّل كل عنصر إلى <strong>تسلسل فرعي (<code>IEnumerable&lt;T&gt;</code>)</strong> ثم <strong>يسطّح (<bdi dir="ltr">Flattens)</bdi></strong> كل التسلسلات الفرعية في <strong>تسلسل واحد مسطّح (<code>1-to-Many</code>)</strong>!</li>
+<li><strong>المقارنة البصرية (<bdi dir="ltr">Slide 57</bdi> &amp; <bdi dir="ltr">Exercise #6 Slide 78):</bdi></strong><ul>
+<li>لو عندك 3 طلاب ولكل طالب قائمة كورسات (<code>List&lt;string&gt;</code>):</li>
+<li><strong><code>students.Select(s =&gt; s.Courses)</code></strong> يرجّع <strong><code>IEnumerable&lt;List&lt;string&gt;&gt;</code></strong> (قائمة من القوائم — عدد العناصر = <strong>3 قوائم</strong>!).</li>
+<li><strong><code>students.SelectMany(s =&gt; s.Courses)</code></strong> يرجّع <strong><code>IEnumerable&lt;string&gt;</code></strong> (قائمة واحدة مسطّحة بكل الكورسات — عدد العناصر = <strong>مجموع كل الكورسات</strong>!).</li>
+</ul>
+</li>
+<li><strong>Slides 58–63 (<code>Quick Checks</code>):</strong> 6 اختبارات سريعة حول الفرق بين نوع الإرجاع لـ <code>Select</code> مقابل <code>SelectMany</code>، و <bdi dir="ltr">Index Overload</bdi>، وعدد العناصر الناتجة.</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Corrections</bdi> &amp; <bdi dir="ltr">Crucial Depth (</bdi>نقاط مهمة في سوق العمل):</strong>
+1. <strong>المعامل الثاني لـ <code>SelectMany</code> (<code>ResultSelector</code>):</strong> كثيراً ما تحتاج عند التسطيح الاحتفاظ بمعلومة من الأب بجانب كل ابن (مثلاً اسم الطالب + اسم الكورس!). بدلاً من <code>foreach</code> مزدوج، استخدم الـ <bdi dir="ltr">Overload:</bdi>
+   <code>students.SelectMany(s =&gt; s.Courses, (student, course) =&gt; new { student.Name, Course = course })</code>!
+2. <strong>الـ <code>SelectMany</code> في <bdi dir="ltr">Query Syntax</bdi> و <bdi dir="ltr">EF Core:</bdi></strong> في <bdi dir="ltr">Query Syntax</bdi> تُكتب <code>SelectMany</code> عبر جملتي <strong><code>from</code> متتاليتين</strong>: <code>from s in students from c in s.Courses select new { s.Name, c }</code>. وفي <bdi dir="ltr">EF Core</bdi> تترجم <code>SelectMany</code> تلقائياً إلى <strong><code>INNER JOIN</code> / <code>CROSS APPLY</code></strong> في <bdi dir="ltr">SQL Server</bdi>!</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<p>تخيل إن عندك <strong>3 شنط سفر (<code>3 Orders</code>)</strong>، وكل شنطة جواها <strong>منتجات (<code>Items</code>)</strong>:
+- <strong><code>Select(bag =&gt; bag.Items)</code>:</strong> بتبعتلك <strong>3 صناديق منفصلة</strong> (صندوق الشنطة 1، صندوق الشنطة 2، صندوق الشنطة 3) — لو عدّيتهم (<code>Count()</code>) هيطلعوا <strong>3</strong> (عدد الشنط مش عدد المنتجات!).
+- <strong><code>SelectMany(bag =&gt; bag.Items)</code>:</strong> بتفضّي الشنط الـ 3 كلهم على <strong>ترابيزة واحدة مسطّحة</strong> -&gt; تلاقي قدامك كل المنتجات مرصوصة جنب بعض في قائمة واحدة (<code>IEnumerable&lt;Item&gt;</code>)!</p>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-complete-runnable-c-examples-select-index-overload-selectmany-resultselector-verified-on-net-100">3.1 Complete Runnable C# Examples: <code>Select</code>, Index Overload, <code>SelectMany</code> &amp; ResultSelector (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">record</span><span class="w"> </span><span class="nf">Student</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Courses</span><span class="p">);</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">students</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Ahmed"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">"C#"</span><span class="p">,</span><span class="w"> </span><span class="s">"SQL"</span><span class="p">,</span><span class="w"> </span><span class="s">"LINQ"</span><span class="p">]),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Sara"</span><span class="p">,</span><span class="w">  </span><span class="p">[</span><span class="s">"SQL"</span><span class="p">,</span><span class="w"> </span><span class="s">"EF Core"</span><span class="p">]),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Omar"</span><span class="p">,</span><span class="w">  </span><span class="p">[</span><span class="s">"ASP.NET Core"</span><span class="p">])</span>
+<span class="p">};</span>
+
+<span class="c1">// 1) Select: 1-to-1 Transformation (Count = 3)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">upperNames</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">students</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">Name</span><span class="p">.</span><span class="n">ToUpperInvariant</span><span class="p">()).</span><span class="n">ToList</span><span class="p">();</span>
+
+<span class="c1">// 2) Select Index Overload: ترقيم النتائج (In-Memory &amp; Method Syntax Only!)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">numbered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">students</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Select</span><span class="p">((</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">$"{index + 1}) {s.Name} ({s.Courses.Count} courses)"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToList</span><span class="p">();</span>
+
+<span class="c1">// 3) Select vs SelectMany على المجموعات المتداخلة</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">nested</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">students</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">Courses</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">       </span><span class="c1">// List&lt;List&lt;string&gt;&gt; -&gt; Count = 3!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">flat</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">students</span><span class="p">.</span><span class="n">SelectMany</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">Courses</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">   </span><span class="c1">// List&lt;string&gt;       -&gt; Count = 6!</span>
+
+<span class="c1">// 4) SelectMany مع ResultSelector: الاحتفاظ باسم الأب (Student) مع كل ابن (Course)!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">enrollments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">students</span>
+<span class="w">    </span><span class="p">.</span><span class="n">SelectMany</span><span class="p">(</span>
+<span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">Courses</span><span class="p">,</span>
+<span class="w">        </span><span class="p">(</span><span class="n">student</span><span class="p">,</span><span class="w"> </span><span class="n">course</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">student</span><span class="p">.</span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="n">Course</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">course</span><span class="w"> </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToList</span><span class="p">();</span>
+
+<span class="c1">// 5) Cartesian Product بـ SelectMany (كل الألوان × كل المقاسات!)</span>
+<span class="kt">string</span><span class="p">[]</span><span class="w"> </span><span class="n">colors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s">"Red"</span><span class="p">,</span><span class="w"> </span><span class="s">"Blue"</span><span class="p">];</span>
+<span class="kt">string</span><span class="p">[]</span><span class="w"> </span><span class="n">sizes</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s">"S"</span><span class="p">,</span><span class="w"> </span><span class="s">"M"</span><span class="p">,</span><span class="w"> </span><span class="s">"L"</span><span class="p">];</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">variants</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">colors</span><span class="p">.</span><span class="n">SelectMany</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sizes</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">$"{c}-{s}"</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// 6 variants!</span>
+
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Nested={nested.Count}, Flat={flat.Count}, Variants={variants.Count}"</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span><span class="s">" | "</span><span class="p">,</span><span class="w"> </span><span class="n">numbered</span><span class="p">));</span>
+</code></pre></div>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>ملاحظة ذكية عن تسطيح الـ <code>string</code> في <code>SelectMany</code>:</strong>
+   لأن <code>string</code> في C# تنفذ <code>IEnumerable&lt;char&gt;</code>، فإن <code>words.SelectMany(w =&gt; w)</code> تسطّح مصفوفة كلمات إلى <strong>كل الحروف الفردية (<code>IEnumerable&lt;char&gt;</code>)</strong>!</li>
+<li><strong>الأثر الضخم لـ <code>Select</code> <bdi dir="ltr">Projection</bdi> في <bdi dir="ltr">EF Core + SQL Server:</bdi></strong>
+   إذا كان جدول <code>dbo.Products</code> يحتوي على 25 عموداً (منها <code>NVARCHAR(MAX)</code> وصف طويل)، فاستدعاء <code>db.Products.ToListAsync()</code> يسحب الـ 25 عموداً عبر الشبكة! بينما <code>db.Products.Select(p =&gt; new ProductSummaryDto(p.Id, p.Name, p.Price)).ToListAsync()</code> يولّد <code>SELECT Id, Name, Price</code> فقط ويمكّن <bdi dir="ltr">SQL Server</bdi> من استخدام <strong>Covering Index</strong> بدون <bdi dir="ltr">Key Lookup</bdi>!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-select-vs-selectmany">5.1 <code>Select()</code> vs <code>SelectMany()</code></h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th><code>Select()</code></th>
+<th><code>SelectMany()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>نوع العلاقة (<bdi dir="ltr">Mapping)</bdi></strong></td>
+<td><strong>1-to-1</strong> (عنصر واحد يُخرج عنصراً واحداً)</td>
+<td><strong>1-to-Many</strong> (عنصر واحد يُخرج 0 أو أكثر من العناصر)</td>
+</tr>
+<tr>
+<td><strong>عدد العناصر الناتجة</strong></td>
+<td>يساوي عدد عناصر المصدر دائماً</td>
+<td>مجموع أطوال كل القوائم الفرعية (قد يكون أقل أو أكثر أو <code>0</code>!)</td>
+</tr>
+<tr>
+<td><strong>تسطيح المجموعات المتداخلة</strong></td>
+<td>لا (يرجّع <code>IEnumerable&lt;IEnumerable&lt;T&gt;&gt;</code>)</td>
+<td><strong>نعم (يرجّع <code>IEnumerable&lt;T&gt;</code> مسطّحة!)</strong></td>
+</tr>
+<tr>
+<td><strong>مقابلها في <bdi dir="ltr">Query Syntax</bdi></strong></td>
+<td><code>select x.Prop</code></td>
+<td>جملتا <code>from</code> متتاليتان (<code>from a in A from b in a.Items</code>)</td>
+</tr>
+<tr>
+<td><strong>مقابلها في <bdi dir="ltr">EF Core / SQL</bdi></strong></td>
+<td><code>SELECT col1, col2</code></td>
+<td><code>INNER JOIN</code> / <code>CROSS APPLY</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> إذا أردت تحويل شكل كل عنصر بنفس العدد (<bdi dir="ltr">Entity -&gt; DTO)</bdi> فاستخدم <strong><code>Select()</code></strong>؛ وإذا كان لكل عنصر قائمة فرعية وتريد دمج كل القوائم الفرعية في قائمة واحدة مسطّحة فاستخدم <strong><code>SelectMany()</code></strong>!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong>Projection:</strong> تحويل كل عنصر في التسلسل إلى شكل أو نوع جديد (مثل استخلاص أعمدة معينة أو بناء <bdi dir="ltr">DTO/Anonymous Type).</bdi></li>
+<li><strong><bdi dir="ltr">Flattening (</bdi>التسطيح):</strong> تحويل بنية متداخلة (<code>List&lt;List&lt;T&gt;&gt;</code>) إلى بنية أحادية البعد (<code>IEnumerable&lt;T&gt;</code>) باستخدام <code>SelectMany</code>.</li>
+<li><strong>ResultSelector:</strong> المعامل الثاني في <code>SelectMany</code> الذي يجمع العنصر الأب مع كل عنصر ابن في كائن واحد.</li>
+<li><strong><bdi dir="ltr">Cartesian Product (</bdi>الضرب الديكارتي):</strong> توليد كل التركيبات الممكنة بين مجموعتين عبر <code>SelectMany</code>.</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في نظام تجارة إلكترونية بـ <bdi dir="ltr">ASP.NET Core</bdi>، لحساب إجمالي المبيعات من كل بنود الطلبات عبر آلاف الطلبات:</p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// تسطيح كل بنود الطلبات (Order -&gt; OrderItems) لحساب إجمالي إيراد فئة معينة في سطر واحد!</span>
+<span class="kt">decimal</span><span class="w"> </span><span class="n">electronicsRevenue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">orders</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">Status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"Paid"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">SelectMany</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">Items</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">item</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="n">Category</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"Electronics"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Sum</span><span class="p">(</span><span class="n">item</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="n">Quantity</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="n">UnitPrice</span><span class="p">);</span>
+</code></pre></div>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-selectx-x-selecto-oitems-exercise-6-slide-78"><bdi dir="ltr">Mistake 1:</bdi> استخدام <code>Select(x =&gt; x)</code> أو <code>Select(o =&gt; o.Items)</code> ظنّاً أنها تسطّح القوائم (<bdi dir="ltr">Exercise #6 Slide 78</bdi>!)</h3>
+<p><strong><bdi dir="ltr">BAD (</bdi>يرجّع قائمة من القوائم — <code>Count()</code> يعطي عدد الآباء وليس عدد العناصر!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">new</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="k">new</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">).</span><span class="n">Count</span><span class="p">();</span><span class="w"> </span><span class="c1">// 2 (وليس 4!)</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>استخدم <code>SelectMany(x =&gt; x)</code> لتسطيحها والحصول على الـ 4 عناصر!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">SelectMany</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">).</span><span class="n">Count</span><span class="p">();</span><span class="w"> </span><span class="c1">// 4!</span>
+</code></pre></div>
+<h3 id="mistake-2-null-selectmany"><bdi dir="ltr">Mistake 2:</bdi> نسيان فحص <code>null</code> لقائمة فرعية داخل <code>SelectMany</code></h3>
+<p><strong>BAD:</strong> إذا كان <code>student.Courses</code> قيمته <code>null</code> لأحد الطلاب، يرمي <code>SelectMany(s =&gt; s.Courses)</code> استثناء <strong><code>ArgumentNullException</code></strong>!<br/>
+<strong>GOOD:</strong> استخدم <bdi dir="ltr">Null-Coalescing</bdi> مع مصفوفة فارغة: <code>students.SelectMany(s =&gt; s.Courses ?? [])</code> (صفر تخصيص مع <code>Array.Empty&lt;string&gt;()</code>!).</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>استخدم <code>Select</code> للـ <bdi dir="ltr">Projection</bdi> إلى <bdi dir="ltr">DTOs</bdi> في كل استعلام <bdi dir="ltr">EF Core</bdi></strong> لجلب الأعمدة المطلوبة فقط.</li>
+<li><strong>احمِ <code>SelectMany</code> من القوائم الفرعية الفارغة (<code>null</code>)</strong> بكتابة <code>s =&gt; s.Children ?? []</code>.</li>
+<li><strong>استخدم <code>ResultSelector</code> في <code>SelectMany</code></strong> عندما تحتاج بيانات الأب والابن معاً.</li>
+<li><strong>استخدم <code>Select((item, idx) =&gt; $"{idx}. {item}")</code> فقط في الذاكرة</strong> وليس على <code>IQueryable&lt;T&gt;</code> في <bdi dir="ltr">EF Core.</bdi></li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>لماذا <code>Select</code> مع <code>new Dto(o.Id, o.Total)</code> في <bdi dir="ltr">EF Core</bdi> تلغي الحاجة لـ <code>.Include()</code>؟</strong>
+  معلومة ذهبية لمطوري .<bdi dir="ltr">NET</bdi>! عند استخدام <code>.Select(o =&gt; new OrderDto(o.Id, o.Customer.Name, o.Items.Count))</code> في <bdi dir="ltr">EF Core</bdi>، يكتشف <bdi dir="ltr">EF Core</bdi> العلاقات تلقائياً ويولّد الـ <code>JOIN</code> المطلوبة ويسحب الأعمدة المحددة فقط <strong>دون الحاجة لكتابة <code>.Include(o =&gt; o.Customer)</code></strong> (بل إن <code>.Include()</code> يُتجاهل أصلاً عندما تضع <code>.Select()</code> مخصصة!).</li>
+<li><strong>أداء <code>SelectMany</code> مع القوائم الفارغة:</strong> إذا كان لدى أحد الطلاب قائمة كورسات فارغة <code>[]</code>، فـ <code>SelectMany</code> لا يضيف أي عنصر لهذا الطالب (يشبه <code>INNER JOIN</code>!)؛ أما لو أردت بقاء الطالب بدون كورسات (مثل <code>LEFT JOIN</code>) فستستخدم <code>DefaultIfEmpty()</code> (ستتعلمها في <bdi dir="ltr">Session 02</bdi>!).</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-select-selectmany-linq"><bdi dir="ltr">Q1 (Junior):</bdi> إيه الفرق بين <code>Select()</code> و <code>SelectMany()</code> في <bdi dir="ltr">LINQ</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+<strong><code>Select()</code></strong> تقوم بتحويل <strong>1-to-1</strong> لكل عنصر في التسلسل (عدد العناصر الناتجة = عدد عناصر المصدر)، فإذا أرجعت قائمة فرعية لكل عنصر ينتج <code>IEnumerable&lt;List&lt;T&gt;&gt;</code>. أما <strong><code>SelectMany()</code></strong> فتقوم بـ <strong>1-<bdi dir="ltr">to-Many + Flattening (</bdi>تسطيح)</strong> فتدمج كل القوائم الفرعية في تسلسل واحد مسطّح <code>IEnumerable&lt;T&gt;</code>.
+- <strong>Follow-up:</strong> إيه ناتج <code>new List&lt;List&lt;int&gt;&gt; { new(){1,2}, new(){3,4} }.Select(x =&gt; x).Count()</code>؟ (الإجابة: <code>2</code> وليس <code>4</code>؛ للحصول على <code>4</code> نستخدم <code>SelectMany(x =&gt; x)</code>).
+- <strong>Red Flag Answer:</strong> "<code>SelectMany</code> معناها إني أختار أكتر من عمود في الـ <code>Select</code>." (لا! اختيار أكثر من عمود يتم بـ <code>Select(x =&gt; new { x.A, x.B })</code>!).</p>
+<h3 id="q2-mid-order-orderitems-selectmany-orderid-orderitem"><bdi dir="ltr">Q2 (Mid):</bdi> عند تسطيح <code>Order -&gt; OrderItems</code> باستخدام <code>SelectMany</code>، كيف تحتفظ برقم الطلب (<code>Order.Id</code>) بجانب كل <code>OrderItem</code> في النتيجة؟</h3>
+<p><strong>Model Answer:</strong>
+باستخدام الـ <bdi dir="ltr">Overload</bdi> الذي يقبل <strong><code>ResultSelector</code></strong> كمعامل ثانٍ:
+<code>orders.SelectMany(o =&gt; o.Items, (order, item) =&gt; new { order.Id, item.ProductName, item.Price })</code>
+(أو باستخدام <bdi dir="ltr">Query Syntax</bdi> عبر جملتي <code>from</code>: <code>from o in orders from item in o.Items select new { o.Id, item.ProductName }</code>).
+- <strong>Follow-up:</strong> ماذا يحدث لو كان <code>order.Items</code> يساوي <code>null</code> لأحد الطلبات؟ (الإجابة: يرمي <code>ArgumentNullException</code>؛ ونحميه بـ <code>o =&gt; o.Items ?? []</code>).
+- <strong>Red Flag Answer:</strong> "لازم نعمل <code>foreach</code> جوه <code>foreach</code> لأن <code>SelectMany</code> بتضيع الأب."</p>
+<h3 id="q3-senior-ef-core-dbordersincludeo-oitemstolistasync-orderid"><bdi dir="ltr">Q3 (Senior):</bdi> كيف تحسّن استعلام <bdi dir="ltr">EF Core</bdi> يجلب <code>db.Orders.Include(o =&gt; o.Items).ToListAsync()</code> فقط لعرض <code>OrderId</code> وعدد البنود؟</h3>
+<p><strong>Model Answer:</strong>
+أحذف <code>.Include(o =&gt; o.Items)</code> تماماً وأستبدله بـ <strong><bdi dir="ltr">Projection</bdi> باستخدام <code>.Select()</code></strong> مع <code>AsNoTracking()</code>:
+<code>await db.Orders.AsNoTracking().Select(o =&gt; new OrderSummaryDto(o.Id, o.Items.Count)).ToListAsync(ct);</code>
+بذلك يولّد <bdi dir="ltr">SQL Server</bdi> استعلاماً خفيفاً يحسب <code>COUNT</code> على السيرفر ويجلب عمودين فقط (<code>Id</code>, <code>ItemsCount</code>) بدلاً من سحب كل أعمدة <code>Orders</code> وكل صفوف <code>OrderItems</code> عبر الشبكة إلى <bdi dir="ltr">RAM</bdi> السيرفر!
+- <strong>Follow-up:</strong> كيف تولّد كل التركيبات الممكنة بين مصفوفة ألوان ومصفوفة مقاسات بسطر <bdi dir="ltr">LINQ</bdi> واحد؟ (الإجابة: <code>colors.SelectMany(c =&gt; sizes, (c, s) =&gt; $"{c}-{s}")</code>).
+- <strong>Red Flag Answer:</strong> "نسيب <code>.Include()</code> ونعمل <code>.Select()</code> بعدها بعد <code>.ToListAsync()</code>."</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>الاستخدام السريع</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Select</code> (1-to-1)</strong></td>
+<td><code>list.Select(e =&gt; new { e.Id, e.Name })</code> (نفس عدد العناصر)</td>
+</tr>
+<tr>
+<td><strong><code>Select</code> مع الـ <bdi dir="ltr">Index</bdi></strong></td>
+<td><code>list.Select((item, i) =&gt; $"{i + 1}. {item}")</code> (<bdi dir="ltr">In-Memory</bdi> فقط)</td>
+</tr>
+<tr>
+<td><strong><code>SelectMany</code> (1-to-Many Flatten)</strong></td>
+<td><code>orders.SelectMany(o =&gt; o.Items ?? [])</code> (قائمة واحدة مسطّحة)</td>
+</tr>
+<tr>
+<td><strong><code>SelectMany</code> مع الأب والابن</strong></td>
+<td><code>orders.SelectMany(o =&gt; o.Items, (o, i) =&gt; new { o.Id, i.Name })</code></td>
+</tr>
+<tr>
+<td><strong>EF Core Performance</strong></td>
+<td>استخدم <code>.Select(DTO)</code> دائماً لجلب الأعمدة المطلوبة فقط بدون <code>.Include()</code> زائد</td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

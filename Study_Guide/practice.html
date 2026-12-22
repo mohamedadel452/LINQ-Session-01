@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINQ — Session 01: Practice Arena (All 8 Deck Exercises Verified on .NET 10.0 + Coding Challenges + Mock Interview)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+/* Pygments light-friendly tokens */
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-var-dynamic-and-object.html">Unit 01</a><a href="02-anonymous-types.html">Unit 02</a><a href="03-linq-foundations-syntax-and-delegates.html">Unit 03</a><a href="04-deferred-vs-immediate-execution.html">Unit 04</a><a href="05-filtering-where-and-oftype.html">Unit 05</a><a href="06-projection-select-and-selectmany.html">Unit 06</a><a href="07-ordering-orderby-thenby-and-reverse.html">Unit 07</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#part-1-all-8-slide-exercises-slides-7380-predict-the-output"><bdi dir="ltr">Part 1: All 8 Slide Exercises (Slides 73–80 — Predict the Output!)</bdi></a></li><li><a href="#part-2-extra-senior-gotcha-mcqs"><bdi dir="ltr">Part 2: Extra Senior Gotcha MCQs</bdi></a></li><li><a href="#part-3-final-mock-interview-7-questions-1-per-unit"><bdi dir="ltr">Part 3: Final Mock Interview (7 Questions — 1 Per Unit)</bdi></a></li></ul></nav>
+    <h1 id="linq-session-01-practice-arena-all-8-deck-exercises-verified-on-net-100-coding-challenges-mock-interview">LINQ — Session 01: Practice Arena (All 8 Deck Exercises Verified on .NET 10.0 + Coding Challenges + Mock Interview)</h1>
+<blockquote>
+<p><strong>تغطية كاملة للوحدات السبع (<bdi dir="ltr">Units 01</bdi>–07) + جميع التمارين الـ 8 من السلايدز (<bdi dir="ltr">Slides 73</bdi>–80)</strong> — جميع التمارين تم تشغيلها والتحقق من مخرجاتها فعلياً على <strong>.NET 10.0.401</strong>!</p>
+</blockquote>
+<hr/>
+<h2 id="part-1-all-8-slide-exercises-slides-7380-predict-the-output">Part 1: All 8 Slide Exercises (Slides 73–80 — Predict the Output!)</h2>
+<h3 id="exercise-1-slide-73-var-vs-dynamic">Exercise #1 (Slide 73 — <code>var</code> vs <code>dynamic</code>)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ahmed"</span><span class="p">;</span>
+<span class="kt">dynamic</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="n">Length</span><span class="p">);</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `5`**
+- `<bdi dir="ltr">x</bdi>` معرّف بـ `<bdi dir="ltr">var</bdi>` فنوعه `<bdi dir="ltr">string</bdi>` ثابت للأبد ويشير إلى `"<bdi dir="ltr">Ahmed</bdi>"`. إسناد `<bdi dir="ltr">y</bdi> = 10` يجعل `<bdi dir="ltr">y</bdi>` يشير لـ `<bdi dir="ltr">int</bdi>` جديد ولا يمس `<bdi dir="ltr">x</bdi>` إطلاقاً، لذا `<bdi dir="ltr">x.Length</bdi>` يطبع `5`.
+</details>
+<h3 id="exercise-2-slide-74-dynamic-runtime-addition">Exercise #2 (Slide 74 — <code>dynamic</code> Runtime Addition)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">dynamic</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="kt">dynamic</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"10"</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `510`** (نوعه `<bdi dir="ltr">string</bdi>` وليس `15`!)
+- وقت التشغيل (`<bdi dir="ltr">Runtime</bdi>`)، جمع `<bdi dir="ltr">int</bdi>` (`5`) مع `<bdi dir="ltr">string</bdi>` (`"10"`) يتحول لدمج نصوص (<bdi dir="ltr">String Concatenation)</bdi> فينتج `"510"`.
+</details>
+<h3 id="exercise-3-slide-75-object-vs-dynamic">Exercise #3 (Slide 75 — <code>object</code> vs <code>dynamic</code>)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// Code A</span>
+<span class="kt">object</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Hello"</span><span class="p">;</span>
+<span class="c1">// int len = x.Length;</span>
+
+<span class="c1">// Code B</span>
+<span class="kt">dynamic</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Hello"</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">len2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">y</span><span class="p">.</span><span class="n">Length</span><span class="p">;</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Code A: Compile Error</bdi>! | <bdi dir="ltr">Code B:</bdi> `5`**
+- `<bdi dir="ltr">object</bdi>` لا يكشف إلا دوال `<bdi dir="ltr">System.Object</bdi>` الأربعة ويحتاج <bdi dir="ltr">Casting (</bdi>`((<bdi dir="ltr">string)x).Length</bdi>`)؛ بينما `<bdi dir="ltr">dynamic</bdi>` يتجاوز فحص الـ <bdi dir="ltr">Compiler</bdi> ويحلل `.<bdi dir="ltr">Length</bdi>` وقت التشغيل بنجاح.
+</details>
+<h3 id="exercise-4-slide-76-dynamic-array-type-safety-crash">Exercise #4 (Slide 76 — <code>dynamic</code> Array Type Safety Crash)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">dynamic</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">numbers</span><span class="p">;</span>
+<span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Hello"</span><span class="p">;</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">numbers</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Runtime Error:</bdi> `<bdi dir="ltr">RuntimeBinderException</bdi>`!**
+- الكود يعمل <bdi dir="ltr">Compile</bdi> بنجاح لأن `<bdi dir="ltr">d</bdi>` من نوع `<bdi dir="ltr">dynamic</bdi>`، لكن وقت التشغيل المصفوفة الفعلية هي `<bdi dir="ltr">int</bdi>[]` ولا يمكن تخزين `<bdi dir="ltr">string</bdi>` فيها فينفجر بـ `<bdi dir="ltr">RuntimeBinderException</bdi>`!
+</details>
+<h3 id="exercise-5-slide-77-deferred-execution">Exercise #5 (Slide 77 — Deferred Execution)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">numbers</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">numbers</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span><span class="s">", "</span><span class="p">,</span><span class="w"> </span><span class="n">query</span><span class="p">));</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `2, 3, 4`**
+- `<bdi dir="ltr">Where</bdi>` مؤجلة التنفيذ (**<bdi dir="ltr">Deferred</bdi>**)، لذا لم تُنفّذ قبل `<bdi dir="ltr">numbers.Add(4)</bdi>`؛ وعندما مرّت `<bdi dir="ltr">string.Join</bdi>` عليها قرأت القائمة المحدّثة `{1, 2, 3, 4}`!
+</details>
+<h3 id="exercise-6-slide-78-select-vs-selectmany">Exercise #6 (Slide 78 — <code>Select</code> vs <code>SelectMany</code>)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">new</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="k">new</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">Count</span><span class="p">());</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `2`** (وليس `4`!)
+- `<bdi dir="ltr">Select(x</bdi> =&gt; <bdi dir="ltr">x)</bdi>` يرجع القائمتين الداخليتين كما هما (`<bdi dir="ltr">Count</bdi> = 2`). للحصول على `4` يجب التسطيح بـ **`<bdi dir="ltr">data.SelectMany(x</bdi> =&gt; <bdi dir="ltr">x).Count()</bdi>`**!
+</details>
+<h3 id="exercise-7-slide-79-the-double-orderby-trap">Exercise #7 (Slide 79 — The Double <code>OrderBy</code> Trap)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"C"</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Name</span><span class="p">).</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Value</span><span class="p">);</span>
+<span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">result</span><span class="p">)</span><span class="w"> </span><span class="n">Console</span><span class="p">.</span><span class="n">Write</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">Name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="p">);</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `<bdi dir="ltr">C A B</bdi>`**
+- `<bdi dir="ltr">OrderBy</bdi>` الثانية تلغي الأولى بالكامل فيتم الفرز حسب `<bdi dir="ltr">Value</bdi>` فقط (`1, 2, 3`). للفرز بـ `<bdi dir="ltr">Name</bdi>` ثم `<bdi dir="ltr">Value</bdi>` نستخدم **`.<bdi dir="ltr">OrderBy(x</bdi> =&gt; <bdi dir="ltr">x.Name).ThenBy(x</bdi> =&gt; <bdi dir="ltr">x.Value)</bdi>`**!
+</details>
+<h3 id="exercise-8-slide-80-linq-pure-non-mutating-behavior">Exercise #8 (Slide 80 — LINQ Pure / Non-Mutating Behavior)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">};</span>
+<span class="n">numbers</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span><span class="s">", "</span><span class="p">,</span><span class="w"> </span><span class="n">numbers</span><span class="p">));</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `1, 2, 3, 4, 5`** (لم تتغير!)
+- `<bdi dir="ltr">Where()</bdi>` لا تعدّل القائمة الأصلية بل ترجّع تسلسلاً جديداً تم تجاهله! الإصلاح: `<bdi dir="ltr">var filtered</bdi> = <bdi dir="ltr">numbers.Where(n</bdi> =&gt; <bdi dir="ltr">n &gt; 3).ToList()</bdi>;`.
+</details>
+<hr/>
+<h2 id="part-2-extra-senior-gotcha-mcqs">Part 2: Extra Senior Gotcha MCQs</h2>
+<h3 id="q1-unit-02-new-id-1-new-id-1-new-id-1-equalsnew-id-1"><bdi dir="ltr">Q1 (Unit 02):</bdi> ماذا تطبع <code>new { Id = 1 } == new { Id = 1 }</code> مقابل <code>new { Id = 1 }.Equals(new { Id = 1 })</code>؟</h3>
+<ul>
+<li>A) <code>True</code> ثم <code>True</code></li>
+<li>B) <strong><code>False</code> ثم <code>True</code></strong> (لأن <code>==</code> تقارن المراجع في <bdi dir="ltr">Anonymous Types</bdi> بينما <code>Equals</code> تقارن القيم!)</li>
+<li>C) <code>False</code> ثم <code>False</code></li>
+<li>D) Compile Error</li>
+</ul>
+<details>
+<summary>اضغط لعرض الإجابة</summary>
+
+**الإجابة الصحيحة: <bdi dir="ltr">B (</bdi>`<bdi dir="ltr">False</bdi>` ثم `<bdi dir="ltr">True</bdi>`)**
+</details>
+<h3 id="q2-unit-05-new-object-10-205-hi-oftypedoublecount"><bdi dir="ltr">Q2 (Unit 05):</bdi> ماذا يرجع <code>new object[] { 10, 20.5, "Hi" }.OfType&lt;double&gt;().Count()</code>؟</h3>
+<ul>
+<li>A) <code>2</code></li>
+<li>B) <strong><code>1</code></strong> (فقط <code>20.5</code>؛ لأن <code>10</code> مخزن كـ <bdi dir="ltr">Boxed</bdi> <code>Int32</code> ولا يُطابق <code>is double</code>!)</li>
+<li>C) <code>0</code></li>
+<li>D) <code>InvalidCastException</code></li>
+</ul>
+<details>
+<summary>اضغط لعرض الإجابة</summary>
+
+**الإجابة الصحيحة: B (`1`)**
+</details>
+<hr/>
+<h2 id="part-3-final-mock-interview-7-questions-1-per-unit">Part 3: Final Mock Interview (7 Questions — 1 Per Unit)</h2>
+<ol>
+<li><strong>(Unit 01):</strong> قارن بين <code>var</code> و <code>dynamic</code> و <code>object</code> من حيث وقت فحص النوع، الأمان، والأداء (<bdi dir="ltr">Boxing / DLR).</bdi></li>
+<li><strong>(Unit 02):</strong> لماذا نحتاج <code>var</code> مع <bdi dir="ltr">Anonymous Types</bdi>، ومتى ترفض <bdi dir="ltr">Anonymous Type</bdi> في <bdi dir="ltr">Code Review</bdi> وتطلب <code>record</code>؟</li>
+<li><strong>(Unit 03):</strong> اشرح الفرق القاتل بين <code>IEnumerable&lt;T&gt;</code> و <code>IQueryable&lt;T&gt;</code> في <bdi dir="ltr">EF Core</bdi>!</li>
+<li><strong>(Unit 04):</strong> اشرح <bdi dir="ltr">Deferred Streaming vs Deferred Buffering vs Immediate Execution</bdi>، ولماذا <code>.Any()</code> أفضل من <code>.Count() &gt; 0</code>؟</li>
+<li><strong>(Unit 05):</strong> إيه الفرق بين <code>OfType&lt;T&gt;()</code> و <code>Cast&lt;T&gt;()</code>، ولماذا يفشل <code>Where((item, idx) =&gt; ...)</code> في <bdi dir="ltr">EF Core</bdi>؟</li>
+<li><strong>(Unit 06):</strong> إزاي تستخدم <code>SelectMany</code> لتسطيح <code>Orders -&gt; Items</code> مع الاحتفاظ بـ <code>Order.Id</code> وحمايتها من <code>null</code>؟</li>
+<li><strong>(Unit 07):</strong> ليه <code>list.Reverse()</code> بيعمل <bdi dir="ltr">Compile Error</bdi> مع <code>var r = list.Reverse();</code>، وإزاي تجيب أعلى موظف راتباً بـ <code>O(N)</code> بدل <code>OrderByDescending</code>؟</li>
+</ol>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>
