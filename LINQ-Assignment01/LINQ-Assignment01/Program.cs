@@ -1,7 +1,5 @@
-﻿using System;
-using System.Linq;
+﻿
 using LINQ.DataSources;
-using LINQ.Models;
 
 namespace LINQ_Assignment01
 {
@@ -104,10 +102,10 @@ namespace LINQ_Assignment01
 
             #region Q10: QUERY SYNTAX with compound from clause: orders in 1997 or later.
             Console.WriteLine("\n=== Q10: Orders Placed in 1997 or Later (Query Syntax) ===");
-            var q10 = from c in Source.CustomerList
-                      from o in c.Orders
-                      where o.OrderDate.Year >= 1997
-                      select new { c.CustomerID, o.OrderDate };
+            var q10 = Source.CustomerList
+                         .SelectMany(c => c.Orders, (c, o) => new { c, o })
+                         .Where(x => x.o.OrderDate.Year >= 1997)
+                         .Select(x => new { x.c.CustomerID, x.o.OrderDate });
 
             foreach (var item in q10)
                 Console.WriteLine($"CustomerID: {item.CustomerID} | OrderDate: {item.OrderDate:yyyy-MM-dd}");
